@@ -43,7 +43,7 @@ the unused React component + `web/lib/qrTimeSync.ts` are still in the repo.
 **Chain Designer** (`/play/chain-designer/`, since 2026-12-05) is a static copy of the
 jewelry repo (`github.com/makestuff4fun/chain-designer`, Brian's miku `~/projects/jewelry`)
 served from `web/public/play/chain-designer/`: its `index.html` (+ injected
-"← Lavigne Labs · Play" back-bar, title, description, canonical), `app.js` (built bundle),
+"← Lavigne Labs · Play" back-bar, title, description, canonical, og/twitter tags + `og.jpg`), `app.js` (built bundle),
 `styles.css`, `fonts/`. To update: pull that repo, copy `app.js`/`styles.css`/`fonts/`,
 re-apply the `index.html` edits. Tile image: `web/public/games/chain-designer-preview.jpg`.
 
