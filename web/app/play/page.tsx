@@ -8,15 +8,28 @@ export const metadata: Metadata = {
   alternates: alternates("/play/"),
   title: "Play",
   description:
-    "Browser versions of my side projects — Shiverwing, the Flappy-Bird game from my ESP32 badge, and a Sokoban puzzle. Because people are people.",
+    "Browser versions of my side projects — Shiverwing, the Flappy-Bird game from my ESP32 badge, a Sokoban puzzle, and a 3D chainmaille chain designer. Because people are people.",
 };
 
-const games = [
+type Game = {
+  slug: string;
+  title: string;
+  tag: string;
+  image: string;
+  blurb: string;
+  cta?: string;
+  /** Static page served from public/ (a plain <a>, not a Next route). */
+  href?: string;
+  pixelated?: boolean;
+};
+
+const games: Game[] = [
   {
     slug: "shiverwing",
     title: "Shiverwing",
     tag: "Arcade",
     image: "/games/shiverwing/preview.png",
+    pixelated: true,
     blurb:
       "The Flappy-Bird game I built into an ESP32 hardware badge — driving an 8080-interface LCD at 60fps. The real thing, ported pixel-for-pixel to your browser.",
   },
@@ -25,10 +38,45 @@ const games = [
     title: "Freezing Fortress",
     tag: "Puzzle · LED",
     image: "/games/ff-preview.png",
+    pixelated: true,
     blurb:
       "My 14×10 addressable-LED Sokoban, featuring Shiverwing. Push every ice cube into a fire pit. The real LED colours and animations, with 100 of the original levels.",
   },
+  {
+    slug: "chain-designer",
+    title: "Chain Designer",
+    tag: "Jewellery · 3D",
+    image: "/games/chain-designer-preview.jpg",
+    href: "/play/chain-designer/",
+    cta: "Design a chain",
+    blurb:
+      "Design a chainmaille chain and turn it in 3D, up close, at full length or on a neck. Pick from nine weaves, eight metals, a length and a clasp. It works out the wire, ring size, ring count and weight, and the link saves the design.",
+  },
 ];
+
+const cardClass =
+  "group overflow-hidden rounded-2xl border border-line bg-white shadow-card transition hover:border-accent/40";
+
+/** Next routes use <Link>; static pages under public/ need a plain <a> (full page load). */
+function Card({
+  href,
+  staticPage,
+  children,
+}: {
+  href: string;
+  staticPage: boolean;
+  children: React.ReactNode;
+}) {
+  return staticPage ? (
+    <a href={href} className={cardClass}>
+      {children}
+    </a>
+  ) : (
+    <Link href={href} className={cardClass}>
+      {children}
+    </Link>
+  );
+}
 
 export default function PlayPage() {
   return (
@@ -40,20 +88,21 @@ export default function PlayPage() {
             My side projects, in your browser.
           </h1>
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate">
-            I build little games for fun — the same curiosity I bring to clients&apos;
-            hardware. Here are two you can play right now. No downloads, no sign-up.
+            I build little games and tools for fun — the same curiosity I bring to
+            clients&apos; hardware. Here are a few you can use right now. No downloads,
+            no sign-up.
           </p>
         </Container>
       </section>
 
       <section className="py-16 sm:py-20">
         <Container>
-          <div className="grid gap-8 sm:grid-cols-2">
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {games.map((game) => (
-              <Link
+              <Card
                 key={game.slug}
-                href={`/play/${game.slug}`}
-                className="group overflow-hidden rounded-2xl border border-line bg-white shadow-card transition hover:border-accent/40"
+                href={game.href ?? `/play/${game.slug}`}
+                staticPage={Boolean(game.href)}
               >
                 <div className="relative aspect-[4/3] overflow-hidden bg-ink">
                   <Image
@@ -62,8 +111,12 @@ export default function PlayPage() {
                     width={800}
                     height={600}
                     sizes="(max-width: 640px) 100vw, 50vw"
-                    className="h-full w-full object-contain p-4 transition group-hover:scale-[1.03]"
-                    style={{ imageRendering: "pixelated" }}
+                    className={
+                      game.pixelated
+                        ? "h-full w-full object-contain p-4 transition group-hover:scale-[1.03]"
+                        : "h-full w-full object-cover transition group-hover:scale-[1.03]"
+                    }
+                    style={game.pixelated ? { imageRendering: "pixelated" } : undefined}
                   />
                 </div>
                 <div className="p-7">
@@ -75,10 +128,10 @@ export default function PlayPage() {
                   </h2>
                   <p className="mt-2 leading-relaxed text-slate">{game.blurb}</p>
                   <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-accent">
-                    Play <ArrowIcon className="transition group-hover:translate-x-0.5" />
+                    {game.cta ?? "Play"} <ArrowIcon className="transition group-hover:translate-x-0.5" />
                   </span>
                 </div>
-              </Link>
+              </Card>
             ))}
           </div>
         </Container>

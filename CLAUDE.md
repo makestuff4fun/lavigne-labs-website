@@ -36,14 +36,16 @@ the export copies `public/` into `out/` as-is. **`pcb/` is wired the same way
 since 2026-07-31**: `web/public/tools/pcb/pcb-calculator.html` is the served
 copy (repo-root `pcb/` + the injected "← Lavigne Labs · Tools" back-bar);
 `pcb/` at the repo root stays the editing source — after editing, re-copy and
-re-inject the back-bar. The **QR Time Sync** tool lives on as the
-unbranded client-shareable standalone at `/qr-sync`
-(`web/public/qr-sync/index.html`, plus the decoder at
-`/qr-sync/decode_sync.py`). **Its branded `/tools/qr-sync` page was removed
-from the `/tools` grid on 2026-08-03** (the whole `/tools/[slug]` route went
-with it — every remaining tool is an `href` static page). The React component
-+ `web/lib/qrTimeSync.ts` are still in the repo, unused, so the branded page
-can be restored later; the standalone `/qr-sync` is untouched.
+re-inject the back-bar. **QR Time Sync is off the site (Brian, 2026-12-05)**: the
+standalone `/qr-sync` was deleted (it lives on at `github.com/makestuff4fun/ha-qr-sync`);
+the unused React component + `web/lib/qrTimeSync.ts` are still in the repo.
+
+**Chain Designer** (`/play/chain-designer/`, since 2026-12-05) is a static copy of the
+jewelry repo (`github.com/makestuff4fun/chain-designer`, Brian's miku `~/projects/jewelry`)
+served from `web/public/play/chain-designer/`: its `index.html` (+ injected
+"← Lavigne Labs · Play" back-bar, title, description, canonical), `app.js` (built bundle),
+`styles.css`, `fonts/`. To update: pull that repo, copy `app.js`/`styles.css`/`fonts/`,
+re-apply the `index.html` edits. Tile image: `web/public/games/chain-designer-preview.jpg`.
 
 The **`/tools` page is grouped into sections** (`content/tools.ts` carries a
 `category` per tool + a `toolCategories` list; `app/tools/page.tsx` renders one

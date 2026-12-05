@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chain designer · Lavigne Labs</title>
+<meta name="description" content="Design a chainmaille jewellery chain in 3D: pick a weave, metal, length and thickness, get the wire diameter, ring size, ring count and weight.">
+<link rel="canonical" href="https://lavignelabs.net/play/chain-designer/">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a href="/play/" class="ll-backbar">← Lavigne Labs <span class="ll-sep">· Play</span></a>
+<style>.ll-backbar{display:block;flex:none;padding:.62rem 1.1rem;background:#0f172a;color:#e2e8f0;font:600 13px/1.25 system-ui,sans-serif;letter-spacing:.01em;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.1)}.ll-backbar:hover{background:#1e293b;color:#fff}.ll-backbar .ll-sep{opacity:.55}
+@media (min-width:861px){body{display:flex;flex-direction:column}body>.app{height:auto;flex:1;min-height:0}}</style>
+
+<main class="app">
+
+  <section class="bench" aria-label="Design">
+    <header class="bench-head">
+      <h1>Chain designer</h1>
+      <p>Pick a weave, a metal and a size. The preview and the wire and ring sizes follow.</p>
+    </header>
+
+    <fieldset class="group">
+      <legend>Weave</legend>
+      <div class="weaves" id="weaves" role="radiogroup" aria-label="Weave"></div>
+      <p class="note" id="weave-note"></p>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>Metal</legend>
+      <div class="metals" id="metals" role="radiogroup" aria-label="Metal"></div>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>Length</legend>
+      <div class="row">
+        <input class="num" id="length" type="number" inputmode="decimal" min="1" step="0.5" aria-label="Chain length">
+        <div class="seg" id="unit" role="radiogroup" aria-label="Length unit">
+          <button type="button" role="radio" data-unit="in">in</button>
+          <button type="button" role="radio" data-unit="cm">cm</button>
+        </div>
+      </div>
+      <div class="chips" id="presets"></div>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>Clasp</legend>
+      <div class="chips" id="clasps" role="radiogroup" aria-label="Clasp"></div>
+      <p class="note" id="clasp-note"></p>
+      <p class="warn" id="clasp-warn" hidden><span id="clasp-warn-text"></span> <button type="button" class="link" id="clasp-fix">Use a box clasp with safeties</button></p>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>Size</legend>
+      <div class="seg" id="sizeby" role="radiogroup" aria-label="Size the chain by">
+        <button type="button" role="radio" data-sizeby="thick">By thickness</button>
+        <button type="button" role="radio" data-sizeby="weight">By weight of metal</button>
+      </div>
+      <div id="by-thick">
+        <div class="row">
+          <input class="slide" id="thick" type="range" min="1.5" max="14" step="0.1" aria-label="Chain thickness in millimetres">
+          <label class="num-unit"><input class="num" id="thick-n" type="number" inputmode="decimal" min="1.5" max="14" step="0.1" aria-label="Chain thickness"><span>mm</span></label>
+        </div>
+      </div>
+      <div id="by-weight" hidden>
+        <div class="row">
+          <label class="num-unit"><input class="num" id="weight" type="number" inputmode="decimal" min="0.1" step="1" aria-label="Weight of metal in grams"><span>g of</span></label>
+          <div class="seg" id="weightof" role="radiogroup" aria-label="Weight is of">
+            <button type="button" role="radio" data-weightof="alloy" id="of-alloy"></button>
+            <button type="button" role="radio" data-weightof="fine" id="of-fine"></button>
+          </div>
+        </div>
+      </div>
+      <p class="note" id="thick-note"></p>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>Ring proportion</legend>
+      <div class="row">
+        <input class="slide" id="ar" type="range" step="0.05" aria-label="Aspect ratio: ring inner diameter divided by wire diameter">
+        <output class="readout" id="ar-out"></output>
+      </div>
+      <div class="ends"><span>Tight, heavy wire</span><button type="button" class="link" id="ar-reset">Use the usual proportion</button><span>Open, fine wire</span></div>
+      <p class="note">Aspect ratio is the ring&rsquo;s inner diameter divided by the wire diameter. Each weave only holds its shape inside a range.</p>
+      <p class="warn" id="ar-warn" hidden>This is as tight as the weave goes. The rings have no room to move, so the chain will be stiff and can kink or bunch. Open it up a little for a chain that drapes.</p>
+    </fieldset>
+
+    <fieldset class="group">
+      <legend>Stock and price</legend>
+      <div class="seg" id="stock" role="radiogroup" aria-label="Round to stock sizes">
+        <button type="button" role="radio" data-stock="">Exact</button>
+        <button type="button" role="radio" data-stock="mm">Metric</button>
+        <button type="button" role="radio" data-stock="awg">AWG</button>
+      </div>
+      <p class="note" id="stock-note"></p>
+      <div class="row price">
+        <label for="price">Metal price</label>
+        <label class="num-unit"><input class="num" id="price" type="number" inputmode="decimal" min="0" step="0.01" placeholder="0.00"><span>per gram</span></label>
+      </div>
+    </fieldset>
+  </section>
+
+  <section class="stage" aria-label="Preview">
+    <div class="viewer" id="viewer">
+      <canvas id="gl" aria-label="3D preview of the chain. Drag to turn it, scroll or pinch to zoom."></canvas>
+      <div class="tools">
+        <div class="seg on-felt" id="view" role="radiogroup" aria-label="View">
+          <button type="button" role="radio" data-view="close">Close-up</button>
+          <button type="button" role="radio" data-view="full">Full length</button>
+          <button type="button" role="radio" data-view="neck">On the neck</button>
+        </div>
+        <div class="seg on-felt" id="backdrop" role="radiogroup" aria-label="Backdrop">
+          <button type="button" role="radio" data-backdrop="felt">Felt</button>
+          <button type="button" role="radio" data-backdrop="paper">Paper</button>
+        </div>
+        <button type="button" class="tool" id="ruler" aria-pressed="true">Ruler</button>
+        <button type="button" class="tool" id="flip">Turn over</button>
+        <button type="button" class="tool" id="recentre">Recentre</button>
+        <div class="seg on-felt mouse" id="mouse" role="radiogroup" aria-label="Mouse controls">
+          <button type="button" role="radio" data-mouse="standard">Standard mouse</button>
+          <button type="button" role="radio" data-mouse="sw">SolidWorks mouse</button>
+        </div>
+      </div>
+      <p class="hint" id="hint">Drag to turn. Scroll or pinch to zoom. Right-drag or two fingers to move.</p>
+      <p class="fail" id="fail" hidden></p>
+    </div>
+
+    <div class="spec" aria-live="polite">
+      <div class="answer">
+        <div class="fig">
+          <span class="fig-label">Wire diameter</span>
+          <span class="fig-value"><b id="o-wd"></b> mm</span>
+          <span class="fig-sub" id="o-wd-sub"></span>
+        </div>
+        <div class="fig">
+          <span class="fig-label">Ring inner diameter</span>
+          <span class="fig-value"><b id="o-id"></b> mm</span>
+          <span class="fig-sub" id="o-id-sub"></span>
+        </div>
+        <svg class="ring-dia" id="ring-dia" viewBox="0 0 120 120" role="img" aria-label="Ring drawn to proportion"></svg>
+      </div>
+      <dl class="facts" id="facts"></dl>
+      <div class="spec-foot">
+        <p class="note" id="spec-note"></p>
+        <button type="button" class="btn" id="copy">Copy spec</button>
+      </div>
+    </div>
+  </section>
+
+</main>
+<script src="app.js"></script>
+</body>
+</html>
