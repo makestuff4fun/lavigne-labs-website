@@ -22,12 +22,13 @@
   document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
 })();
 </script>
-  <script type="module" crossorigin src="./assets/index-C9x6ORT6.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Dsmj2zAs.css">
+  <script type="module" crossorigin src="./assets/index-7KFY2jCS.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CsUny448.css">
 </head>
 <body>
 <div id="app" data-screen="brief">
   <header id="top">
+    <button id="btn-leave" class="leave" aria-label="Leave this take"><span aria-hidden="true">&#x2715;</span><em></em></button>
     <div class="brand"><span class="frame-mark" aria-hidden="true"></span><span data-t="title">Usable Hour</span></div>
     <div id="clock" aria-live="off"></div>
     <div class="top-actions">
@@ -70,6 +71,7 @@
         <button id="btn-start" class="btn primary"><span lang="en">Start the shift</span><span lang="zh-CN">开工</span></button>
         <button id="btn-kit" class="btn ghost" hidden></button>
       </div>
+      <p id="build" class="build"></p>
       <p class="tagline"><span lang="en">A recorded hour is not a usable hour.</span><span lang="zh-CN">录下的一小时，不等于有效的一小时。</span></p>
     </div>
   </section>
