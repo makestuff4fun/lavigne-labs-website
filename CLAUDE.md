@@ -53,6 +53,10 @@ game, no back-bar). To update: `rsync -a --delete ~/projects/egocam-game/dist-st
 web/public/play/usable-hour/` when egocam-game messages. **Never mention egocam** in its card or page
 (the two businesses stay unlinked). Tile: `web/public/games/usable-hour-preview.jpg`.
 
+**Calibrate That Camera!** (`/play/calibrate-that-camera/`, beta, since 2026-12-22, Brian via egocam-site)
+is the same pattern: an unmodified rsync of `~/projects/egocam-site/games/calibrate/dist/`, re-copied
+when egocam-site asks. No egocam mention. Tile: `web/public/games/calibrate-that-camera-preview.jpg`.
+
 The **`/tools` page is grouped into sections** (`content/tools.ts` carries a
 `category` per tool + a `toolCategories` list; `app/tools/page.tsx` renders one
 section per category). Current sections: **Fasteners** (6) and **Electronics**

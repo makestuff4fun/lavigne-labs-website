@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: alternates("/play/"),
   title: "Play",
   description:
-    "Browser versions of my side projects — Shiverwing, the Flappy-Bird game from my ESP32 badge, a Sokoban puzzle, a 3D chainmaille chain designer, and Usable Hour, a head-camera game. Because people are people.",
+    "Browser versions of my side projects — Shiverwing, the Flappy-Bird game from my ESP32 badge, a Sokoban puzzle, a 3D chainmaille chain designer, Usable Hour, a head-camera game, and a camera-calibration game. Because people are people.",
 };
 
 type Game = {
@@ -60,6 +60,15 @@ const games: Game[] = [
     href: "/play/usable-hour/",
     blurb:
       "Wear a head camera, do the job, and see how much of your footage a reviewer would keep. Household jobs, played on your phone or desktop. English and 中文.",
+  },
+  {
+    slug: "calibrate-that-camera",
+    title: "Calibrate That Camera!",
+    tag: "Beta · Camera",
+    image: "/games/calibrate-that-camera-preview.jpg",
+    href: "/play/calibrate-that-camera/",
+    blurb:
+      "Move a camera rig around a calibration board, fill every lens, then find out whether the calibration is any good. Hand and robot modes, 2 to 6 lenses. Beta.",
   },
 ];
 

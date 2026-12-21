@@ -22,6 +22,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/play/freezing-fortress",
     "/play/chain-designer",
     "/play/usable-hour",
+    "/play/calibrate-that-camera",
     "/api/v1/index.json",
     "/openapi.json",
   ];
