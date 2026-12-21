@@ -1,0 +1,388 @@
+[
+ {
+  "file": "hand-open.webp",
+  "width": 520,
+  "height": 2000,
+  "anchor": {
+   "x": 235,
+   "y": 649,
+   "what": "palm centre"
+  },
+  "cuff_top_y": 836,
+  "note": "right hand; mirror for left; sleeve runs straight to the bottom edge",
+  "alt": {
+   "en": "The wearer's right hand, open, seen from above, grey hoodie cuff",
+   "zh": "佩戴者的右手张开，俯视，灰色卫衣袖口"
+  }
+ },
+ {
+  "file": "hand-grip.webp",
+  "width": 520,
+  "height": 2000,
+  "anchor": {
+   "x": 231,
+   "y": 696,
+   "what": "palm centre"
+  },
+  "cuff_top_y": 836,
+  "note": "right hand; mirror for left; sleeve runs straight to the bottom edge",
+  "alt": {
+   "en": "The wearer's right hand gripping a kettle handle, seen from above",
+   "zh": "佩戴者的右手握着水壶把手，俯视"
+  }
+ },
+ {
+  "file": "hand-pinch.webp",
+  "width": 520,
+  "height": 2000,
+  "anchor": {
+   "x": 227,
+   "y": 682,
+   "what": "palm centre"
+  },
+  "cuff_top_y": 835,
+  "note": "right hand; mirror for left; sleeve runs straight to the bottom edge",
+  "alt": {
+   "en": "The wearer's right hand pinching a tea-bag tag, seen from above",
+   "zh": "佩戴者的右手捏着茶包标签，俯视"
+  }
+ },
+ {
+  "file": "mascot-working.webp",
+  "width": 320,
+  "height": 480,
+  "anchor": {
+   "x": 160,
+   "y": 480,
+   "what": "bottom centre"
+  },
+  "alt": {
+   "en": "The mascot working, looking down at her hands",
+   "zh": "吉祥物低头专心干活"
+  },
+  "note": "resized in the game repo from the 512x768 delivery"
+ },
+ {
+  "file": "mascot-leg.webp",
+  "width": 320,
+  "height": 480,
+  "anchor": {
+   "x": 160,
+   "y": 480,
+   "what": "bottom centre"
+  },
+  "alt": {
+   "en": "The mascot looking down at her leg, puzzled",
+   "zh": "吉祥物疑惑地低头看自己的腿"
+  },
+  "note": "resized in the game repo from the 512x768 delivery"
+ },
+ {
+  "file": "mascot-scratch.webp",
+  "width": 320,
+  "height": 480,
+  "anchor": {
+   "x": 160,
+   "y": 480,
+   "what": "bottom centre"
+  },
+  "alt": {
+   "en": "The mascot scratching under her head band near her ear",
+   "zh": "吉祥物挠着头带下耳边的地方"
+  },
+  "note": "resized in the game repo from the 512x768 delivery"
+ },
+ {
+  "file": "mascot-slipped.webp",
+  "width": 320,
+  "height": 480,
+  "anchor": {
+   "x": 160,
+   "y": 480,
+   "what": "bottom centre"
+  },
+  "alt": {
+   "en": "The mascot with her camera band slipped over her eyebrows",
+   "zh": "吉祥物的相机头带滑到了眉毛上"
+  },
+  "note": "resized in the game repo from the 512x768 delivery"
+ },
+ {
+  "file": "back-wall.webp",
+  "width": 3520,
+  "height": 2160,
+  "anchor": {
+   "x": 0,
+   "y": 0,
+   "what": "top left; opaque background"
+  },
+  "alt": {
+   "en": "Back wall of an evening kitchen with a doorway, a dusk window, a tiled backsplash and a small shelf",
+   "zh": "傍晚厨房的后墙，有门口、黄昏的窗户、瓷砖墙裙和小架子"
+  }
+ },
+ {
+  "file": "side-wall.webp",
+  "width": 1040,
+  "height": 2160,
+  "anchor": {
+   "x": 0,
+   "y": 0,
+   "what": "top left; opaque background"
+  },
+  "alt": {
+   "en": "Side wall of the kitchen with a small framed landscape picture",
+   "zh": "厨房侧墙，挂着一幅小风景画"
+  }
+ },
+ {
+  "file": "counter-top.webp",
+  "width": 3150,
+  "height": 480,
+  "anchor": {
+   "x": 0,
+   "y": 0,
+   "what": "top left; opaque background"
+  },
+  "alt": {
+   "en": "Wooden counter top seen from above, lit by the lamp in the middle",
+   "zh": "从上方看的木质台面，中间被灯照亮"
+  }
+ },
+ {
+  "file": "cabinets.webp",
+  "width": 2520,
+  "height": 736,
+  "anchor": {
+   "x": 0,
+   "y": 0,
+   "what": "top left; opaque background"
+  },
+  "alt": {
+   "en": "A row of sage-green cabinet doors under the counter",
+   "zh": "台面下一排灰绿色橱柜门"
+  }
+ },
+ {
+  "file": "floor.webp",
+  "width": 1760,
+  "height": 520,
+  "anchor": {
+   "x": 0,
+   "y": 0,
+   "what": "top left; opaque background"
+  },
+  "alt": {
+   "en": "Checkerboard kitchen floor tiles seen from above",
+   "zh": "从上方看的棋盘格厨房地砖"
+  }
+ },
+ {
+  "file": "kettle.webp",
+  "width": 600,
+  "height": 600,
+  "anchor": {
+   "x": 368,
+   "y": 16,
+   "what": "top of the handle (hang point)"
+  },
+  "base_y": 600,
+  "note": "spout to the left",
+  "alt": {
+   "en": "A red stovetop kettle",
+   "zh": "红色炉灶水壶"
+  }
+ },
+ {
+  "file": "cup-empty.webp",
+  "width": 420,
+  "height": 360,
+  "anchor": {
+   "x": 210,
+   "y": 360,
+   "what": "bottom centre"
+  },
+  "note": "the three cups share one frame and swap in place",
+  "alt": {
+   "en": "An empty mug",
+   "zh": "空杯子"
+  }
+ },
+ {
+  "file": "cup-water.webp",
+  "width": 420,
+  "height": 360,
+  "anchor": {
+   "x": 210,
+   "y": 360,
+   "what": "bottom centre"
+  },
+  "note": "the three cups share one frame and swap in place",
+  "alt": {
+   "en": "A mug of hot water",
+   "zh": "一杯热水"
+  }
+ },
+ {
+  "file": "cup-tea.webp",
+  "width": 420,
+  "height": 360,
+  "anchor": {
+   "x": 210,
+   "y": 360,
+   "what": "bottom centre"
+  },
+  "note": "the three cups share one frame and swap in place",
+  "alt": {
+   "en": "A mug of tea with the tea-bag tag over the rim",
+   "zh": "一杯茶，茶包标签挂在杯沿"
+  }
+ },
+ {
+  "file": "jar.webp",
+  "width": 400,
+  "height": 540,
+  "anchor": {
+   "x": 200,
+   "y": 540,
+   "what": "bottom centre"
+  },
+  "alt": {
+   "en": "A glass jar of tea bags",
+   "zh": "装茶包的玻璃罐"
+  }
+ },
+ {
+  "file": "tea-bag.webp",
+  "width": 220,
+  "height": 440,
+  "anchor": {
+   "x": 109,
+   "y": 0,
+   "what": "top of the string (hang point)"
+  },
+  "alt": {
+   "en": "A tea bag hanging from its string",
+   "zh": "挂在线上的茶包"
+  }
+ },
+ {
+  "file": "lamp.webp",
+  "width": 420,
+  "height": 640,
+  "anchor": {
+   "x": 209,
+   "y": 0,
+   "what": "top of the cord"
+  },
+  "shade_bottom_y": 635,
+  "alt": {
+   "en": "A pendant lamp with a warm glow",
+   "zh": "发出暖光的吊灯"
+  }
+ },
+ {
+  "file": "dog.webp",
+  "width": 800,
+  "height": 640,
+  "anchor": {
+   "x": 0,
+   "y": 327,
+   "what": "end of the cloth strip it tugs, on the left edge"
+  },
+  "base_y": 640,
+  "note": "faces left, paws on the bottom edge",
+  "alt": {
+   "en": "A small dog tugging at a strip of cloth",
+   "zh": "一只小狗咬着一条布往后拽"
+  }
+ },
+ {
+  "file": "colleague.webp",
+  "width": 600,
+  "height": 1800,
+  "anchor": {
+   "x": 300,
+   "y": 1800,
+   "what": "feet, bottom centre"
+  },
+  "note": "faceless by design",
+  "alt": {
+   "en": "A colleague standing, drawn without a face",
+   "zh": "站着的同事，没有画脸"
+  }
+ },
+ {
+  "file": "mascot-stamp.webp",
+  "width": 400,
+  "height": 400,
+  "anchor": {
+   "x": 200,
+   "y": 400,
+   "what": "bottom centre"
+  },
+  "alt": {
+   "en": "The mascot as reviewer, stamping a page with a green tick",
+   "zh": "吉祥物当审核员，在纸上盖绿色对勾章"
+  },
+  "note": "reviewer pose, ONE lens on the band (matches the insets)"
+ },
+ {
+  "file": "mascot-film.webp",
+  "width": 400,
+  "height": 400,
+  "anchor": {
+   "x": 200,
+   "y": 400,
+   "what": "bottom centre"
+  },
+  "alt": {
+   "en": "The mascot holding up a cut strip of film to the light",
+   "zh": "吉祥物举起一段剪下的胶片对着光看"
+  },
+  "note": "reviewer pose, ONE lens on the band (matches the insets)"
+ },
+ {
+  "file": "mascot-magnify.webp",
+  "width": 400,
+  "height": 400,
+  "anchor": {
+   "x": 200,
+   "y": 400,
+   "what": "bottom centre"
+  },
+  "alt": {
+   "en": "The mascot peering through a magnifying glass",
+   "zh": "吉祥物透过放大镜仔细看"
+  },
+  "note": "reviewer pose, ONE lens on the band (matches the insets)"
+ },
+ {
+  "file": "stream.webp",
+  "width": 60,
+  "height": 400,
+  "anchor": {
+   "x": 30,
+   "y": 0,
+   "what": "top centre (spout)"
+  },
+  "alt": {
+   "en": "A stream of hot water pouring down",
+   "zh": "一股热水倒下来"
+  }
+ },
+ {
+  "file": "dog-sit.webp",
+  "width": 800,
+  "height": 640,
+  "anchor": {
+   "x": 400,
+   "y": 640,
+   "what": "bottom centre"
+  },
+  "alt": {
+   "en": "The dog sitting, looking innocent",
+   "zh": "小狗乖乖坐着，一脸无辜"
+  }
+ }
+]

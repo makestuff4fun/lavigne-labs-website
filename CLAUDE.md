@@ -47,6 +47,12 @@ served from `web/public/play/chain-designer/`: its `index.html` (+ injected
 `styles.css`, `fonts/`. To update: pull that repo, copy `app.js`/`styles.css`/`fonts/`,
 re-apply the `index.html` edits. Tile image: `web/public/games/chain-designer-preview.jpg`.
 
+**Usable Hour** (`/play/usable-hour/`, since 2026-12-21, Brian via egocam-game) is a static copy of
+`~/projects/egocam-game/dist-standalone/` on red, copied **unmodified** (relative paths, full-window
+game, no back-bar). To update: `rsync -a --delete ~/projects/egocam-game/dist-standalone/
+web/public/play/usable-hour/` when egocam-game messages. **Never mention egocam** in its card or page
+(the two businesses stay unlinked). Tile: `web/public/games/usable-hour-preview.jpg`.
+
 The **`/tools` page is grouped into sections** (`content/tools.ts` carries a
 `category` per tool + a `toolCategories` list; `app/tools/page.tsx` renders one
 section per category). Current sections: **Fasteners** (6) and **Electronics**

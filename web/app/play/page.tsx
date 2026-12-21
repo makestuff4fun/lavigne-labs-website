@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: alternates("/play/"),
   title: "Play",
   description:
-    "Browser versions of my side projects — Shiverwing, the Flappy-Bird game from my ESP32 badge, a Sokoban puzzle, and a 3D chainmaille chain designer. Because people are people.",
+    "Browser versions of my side projects — Shiverwing, the Flappy-Bird game from my ESP32 badge, a Sokoban puzzle, a 3D chainmaille chain designer, and Usable Hour, a head-camera game. Because people are people.",
 };
 
 type Game = {
@@ -51,6 +51,15 @@ const games: Game[] = [
     cta: "Design a chain",
     blurb:
       "Design a chainmaille chain and turn it in 3D, up close, at full length or on a neck. Pick from nine weaves, eight metals, a length and a clasp. It works out the wire, ring size, ring count and weight, and the link saves the design.",
+  },
+  {
+    slug: "usable-hour",
+    title: "Usable Hour",
+    tag: "Game · Phone",
+    image: "/games/usable-hour-preview.jpg",
+    href: "/play/usable-hour/",
+    blurb:
+      "Wear a head camera, do the job, and see how much of your footage a reviewer would keep. Household jobs, played on your phone or desktop. English and 中文.",
   },
 ];
 

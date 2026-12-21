@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1b121c">
+<title>Usable Hour · 有效一小时</title>
+<meta name="description" content="Wear a capture rig, make tea, and find out how little of the recording is usable. A recorded hour is not a usable hour.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231b121c'/%3E%3Crect x='6' y='9' width='20' height='14' rx='2' fill='none' stroke='%2360a5fa' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%23d8412f'/%3E%3C/svg%3E">
+<script>
+// Language before first paint: the site's /zh-cn/ path, ?lang=, the saved choice, then the browser.
+(function () {
+  var l = 'en';
+  try {
+    var q = new URLSearchParams(location.search).get('lang');
+    var s = JSON.parse(localStorage.getItem('usable-hour.v1') || '{}').lang;
+    if (q) l = /^zh/i.test(q) ? 'zh' : 'en';
+    else if (/\/zh-cn\//i.test(location.pathname)) l = 'zh';
+    else if (s) l = s;
+    else if (/^zh/i.test(navigator.language || '')) l = 'zh';
+  } catch (e) {}
+  document.documentElement.lang = l === 'zh' ? 'zh-CN' : 'en';
+})();
+</script>
+  <script type="module" crossorigin src="./assets/index-DaZAjRQG.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CtYSzM34.css">
+</head>
+<body>
+<div id="app" data-screen="brief">
+  <header id="top">
+    <div class="brand"><span class="frame-mark" aria-hidden="true"></span><span data-t="title">Usable Hour</span></div>
+    <div id="clock" aria-live="off"></div>
+    <div class="top-actions">
+      <button id="btn-end" class="chip-btn" hidden></button>
+      <button id="btn-sound" class="icon-btn" aria-pressed="false" aria-label="Sound">
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="mute-x" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button id="btn-lang" class="chip-btn"></button>
+    </div>
+  </header>
+
+  <main id="stage">
+    <div id="view">
+      <canvas id="gl"></canvas>
+      <div id="overlay"></div>
+    </div>
+    <div id="strip" aria-hidden="true"><i></i></div>
+    <div id="panel"></div>
+  </main>
+
+  <!-- The brief card is plain HTML: it can be read and tapped before the kitchen has loaded. -->
+  <section id="brief" class="sheet">
+    <div class="card brief-card">
+      <img class="brief-mascot" src="./art/studio/mascot-working.webp" width="512" height="768" alt="" loading="eager" decoding="async">
+      <p class="eyebrow"><span lang="en">Today's job</span><span lang="zh-CN">今日任务</span></p>
+      <h1><span lang="en">Usable Hour</span><span lang="zh-CN">有效一小时</span></h1>
+      <p class="job" id="brief-job"><span lang="en">Kitchen: make tea</span><span lang="zh-CN">厨房：泡茶</span></p>
+      <p class="body" id="brief-body"><span lang="en">Wear the camera, make tea, keep your hands in the bright frame.</span><span lang="zh-CN">戴上相机，泡茶，让双手留在亮框里。</span></p>
+      <div class="levelbox"><p class="lv-h" data-t="level.ladder"></p><div id="levels" class="levels"></div><p class="lv-h" data-t="level.jobs"></p><div id="jobs" class="jobs"></div><p id="level-name" class="level-name"></p><p id="level-new" class="level-new"></p></div>
+      <ul class="brief-list">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>
+          <span lang="en">The buyer needs: to see the task</span><span lang="zh-CN">买方要求：看清任务</span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v10M9 9.5h4.5a2 2 0 0 1 0 4H9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span id="brief-pay"><span lang="en">3 credits per usable minute</span><span lang="zh-CN">每有效分钟 3 积分</span></span></li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 9v4l3 2M9 2h6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <span lang="en">Time-lapse: one second of play is one minute on the rig.</span><span lang="zh-CN">延时：游戏里的一秒，是设备上的一分钟。</span></li>
+      </ul>
+      <p id="brief-note" class="note" hidden></p>
+      <div class="brief-actions">
+        <button id="btn-start" class="btn primary"><span lang="en">Start the shift</span><span lang="zh-CN">开工</span></button>
+        <button id="btn-kit" class="btn ghost" hidden></button>
+      </div>
+      <p class="tagline"><span lang="en">A recorded hour is not a usable hour.</span><span lang="zh-CN">录下的一小时，不等于有效的一小时。</span></p>
+    </div>
+  </section>
+  <section id="qc" class="sheet" hidden></section>
+  <section id="shop" class="sheet" hidden></section>
+</div>
+</body>
+</html>

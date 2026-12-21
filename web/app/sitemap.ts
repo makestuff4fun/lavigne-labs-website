@@ -21,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/play/shiverwing",
     "/play/freezing-fortress",
     "/play/chain-designer",
+    "/play/usable-hour",
     "/api/v1/index.json",
     "/openapi.json",
   ];
