@@ -4,10 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stereo microscope bench</title>
+<meta name="description" content="A simulator of a stereo microscope for jewellery soldering, viewed in a VR headset: two cameras 60 mm apart look down through one shared objective.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Stereo microscope bench">
+<meta property="og:description" content="A simulator of a stereo microscope for jewellery soldering, viewed in a VR headset: two cameras 60 mm apart look down through one shared objective.">
+<meta property="og:image" content="https://lavignelabs.net/play/stereo-microscope/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Stereo microscope bench">
+<meta name="twitter:description" content="A simulator of a stereo microscope for jewellery soldering, viewed in a VR headset: two cameras 60 mm apart look down through one shared objective.">
+<meta name="twitter:image" content="https://lavignelabs.net/play/stereo-microscope/preview.png">
 <link rel="stylesheet" href="styles.css">
 <script type="importmap">
 { "imports": {
-  "three": "./vendor/three/build/three.module.js",
+  "three": "./vendor/three/build/three.module.min.js",
   "three/addons/": "./vendor/three/examples/jsm/"
 } }
 </script>
@@ -18,7 +29,7 @@
 <div class="app">
   <header class="top">
     <h1>Stereo microscope bench</h1>
-    <p>Two parallel cameras 60 mm apart look down through one shared objective. Change the objective, the lenses or the work and watch both camera images.</p>
+    <p>A simulator of a stereo microscope for jewellery soldering, viewed in a VR headset: two cameras 60 mm apart look down through one shared objective. Change the objective, the lenses or the work and watch both camera images. Sizes marked estimated are estimates.</p>
     <p class="status" id="model-status" role="status">Loading the model…</p>
   </header>
 
@@ -139,8 +150,8 @@
         <div class="row">
           <span class="lab">Work</span>
           <div class="seg" role="group" aria-label="How the chain is held">
-            <button type="button" data-work="hanging">Hanging from tweezers</button>
             <button type="button" data-work="block">Lying on the block</button>
+            <button type="button" data-work="hanging">Hanging from tweezers</button>
           </div>
           <span class="lab" id="work-note" role="status"></span>
         </div>
@@ -182,7 +193,7 @@
         <p class="spec" id="chain-spec"></p>
         <label class="slide" id="row-section"><span>Section shown</span><input type="range" id="s-section" min="30" max="160" step="1" value="72"><output id="o-section">72 mm</output></label>
         <label class="paste">
-          <span>To load another chain, paste its chain designer link here, or add it to this page's address after <code>#chain=</code></span>
+          <span>To load another chain, paste its <a href="../chain-designer/">chain designer</a> link here, or add it to this page's address after <code>#chain=</code></span>
           <span class="paste-row"><input type="text" id="link" spellcheck="false" autocomplete="off" placeholder="…/chain-designer/#weave=byzantine&amp;metal=18ky&amp;…"><button type="button" id="b-load">Load chain</button></span>
         </label>
         <p class="note" id="link-note" role="status"></p>

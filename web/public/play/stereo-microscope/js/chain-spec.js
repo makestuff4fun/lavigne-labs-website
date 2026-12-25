@@ -1,5 +1,5 @@
 // Turns a chain-designer link into the list of rings to draw. No three.js here,
-// so tools/selftest.mjs can check the sizes under node.
+// so the self-test can check the sizes under node.
 //
 // The sizing (design) and the weave geometry (cellRings) are the chain designer's
 // own modules, copied unchanged into ../chain-designer/. Only the address parsing
@@ -8,8 +8,8 @@ import { WEAVES, cellRings } from '../chain-designer/weaves.js';
 import { METALS, MM_PER_IN, design, available } from '../chain-designer/design.js';
 import { CLASPS } from '../chain-designer/clasps.js';
 
-// Brian's chain (2026-12-22): the default under the scope.
-export const BRIAN_HASH = 'weave=byzantine&metal=18ky&len=558.8&thick=4&view=neck&clasp=box-safety&by=weight&g=125&of=fine';
+// The default chain under the scope: Byzantine, 18k yellow gold.
+export const DEFAULT_HASH = 'weave=byzantine&metal=18ky&len=558.8&thick=4&view=neck&clasp=box-safety&by=weight&g=125&of=fine';
 
 // The chain designer's own first-visit defaults (its src/defaults.js), design fields only.
 const DEFAULTS = {

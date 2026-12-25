@@ -1,11 +1,11 @@
 // Where every part of the model is, for a given objective, lens and washer. This is the page's
 // placement code with nothing of the page in it (no DOM, no renderer), so that
-// tools/page-parts.mjs can run the very same code under node and compare each part's box with
-// the Blender model's own (out/parts_*.json): the model passed the clearance check, the page
+// the placement check can run the very same code under node and compare each part's box with
+// the Blender model's own (its own part list): the model passed the clearance check, the page
 // must not drift from it.
 //
 // The model (setup.glb) is one build: the f350 cell fitted, 50 mm lenses. For any other
-// configuration the page moves its nodes by the rules build.py uses:
+// configuration the page moves its nodes by the rules the model's build script uses:
 //   - head, housing and carriage follow the mounting plane (cell top), at f + pp;
 //   - boards, lens holders, lid and the head's USB plug sit higher or lower with the lens length,
 //     and the housing tube stretches to the lid;
@@ -22,7 +22,7 @@ const HEAD_FOLLOWERS = /^(focus|arm)/;        // children of `stand` that ride w
 const POST_MAIN = /^post$/;
 const POST = /^post(_rack)?$/;                // stretched if the carriage would pass the top
 const WITH_THE_CELL = /^(cell_mount|mount_magnet|m12$|m12_glass|m12_lens|washer|objective_lens|cover_glass|ring_light|objective_cell)/; // head parts that do NOT move with the boards
-const CABLE_LEN = 3000, CABLE_R = 2.25;       // build.py: 3 m of cable, 4.5 mm across
+const CABLE_LEN = 3000, CABLE_R = 2.25;       // the model's build script: 3 m of cable, 4.5 mm across
 
 // three's world (x, y up, z toward the user) <-> the doc's mm frame (X, Y away from the user, Z up)
 export const toDoc = (v) => [v.x, -v.z, v.y];
@@ -40,8 +40,8 @@ export function partNodesOf(gltf) {
   return set;
 }
 
-// ---------- the cable, as build.py runs it ----------
-// Catmull-Rom through the control points, 10 points a span, ends extrapolated (build.py spline()).
+// ---------- the cable, as the model's build script runs it ----------
+// Catmull-Rom through the control points, 10 points a span, ends extrapolated (the model's build script spline()).
 function spline(ctrl, per = 10) {
   const P = ctrl.map((c) => [...c]);
   const ext = (a, b) => a.map((v, i) => 2 * v - b[i]);
@@ -54,7 +54,7 @@ function spline(ctrl, per = 10) {
   out.push([...P[P.length - 2]]);
   return out;
 }
-// Keep the cable on top of the bench and the plate and outside the post (build.py settle()).
+// Keep the cable on top of the bench and the plate and outside the post (the model's build script settle()).
 function settle(pts, rad, g) {
   return pts.map(([x, y, z]) => {
     if (g.bench.x0 - rad <= x && x <= g.bench.x1 + rad && g.bench.y0 - rad <= y && y <= g.bench.y1 + rad && g.bench.top - 14 < z && z < g.bench.top + rad + 0.03) z = g.bench.top + rad + 0.03;
@@ -86,7 +86,7 @@ export function cablePath(g, plug, hz) {
 }
 export const cableClipZ = (hz, D = 0) => [hz - 95, (hz - 95 + 40 - D) / 2, 40 - D];
 
-// A round tube along a polyline (doc mm), as build.py's sweep(): a ring of `seg` points at each point.
+// A round tube along a polyline (doc mm), as the model's sweep: a ring of `seg` points at each point.
 export function tubeAlong(pts, r, seg = 10) {
   const P = pts.map((p) => new THREE.Vector3(...p)), n = P.length, pos = new Float32Array(n * seg * 3), idx = [];
   const tan = new THREE.Vector3(), u = new THREE.Vector3(1, 0, 0), v = new THREE.Vector3(), q = new THREE.Vector3();
@@ -170,6 +170,14 @@ export function planSwap({ cells, before, after, mzFrom, mzTo, surface, hold }) 
   };
 }
 
+// Stretch a part by `sc` along the model's up axis, keeping its lower end (rec.lo, mm) where it is.
+// The node may carry a scale and an offset of its own (a compressed export stores its vertices as
+// integers and puts the scale on the node), so both are scaled from what they were.
+function stretch(rec, sc, axis, k) {
+  rec.o.scale[axis] = rec.scale0 * sc;
+  rec.o.position[axis] = rec.base * sc + rec.lo * k * (1 - sc);
+}
+
 // ---------- the rig ----------
 export class Rig {
   constructor(scene, doc) {
@@ -188,7 +196,7 @@ export class Rig {
     this.scene.updateMatrixWorld(true);
     const box = new THREE.Box3(), c = new THREE.Vector3(), v3 = new THREE.Vector3();
     const m = { f: PLACEHOLDER_F, mountZ: 0, carriageTop: -Infinity, movers: [], posts: [], thirdHand: [], boards: [], plugs: [], clips: [], lensNodes: [], washerNodes: [], tubes: [], cells: [], rests: [], mount: null, blockTop: -5, block: null, postNote: '', cableGeo: null, torch: null, root, axis, k, partNodes };
-    const rec = (o, extra = {}) => ({ o, base: o.position[axis], ...extra });
+    const rec = (o, extra = {}) => ({ o, base: o.position[axis], scale0: o.scale[axis], ...extra });
     const find = (name) => root?.getObjectByName(name);
 
     // Quick-swap cells: a mount under the head, rests on the bench, one cell per objective. An
@@ -278,6 +286,17 @@ export class Rig {
     if (found.torch && found.torch.getObjectByName('torch_tip')) {
       const tip = found.torch.getObjectByName('torch_tip');
       m.torch = { o: found.torch, base: found.torch.position.clone(), tip, flames: found.torch.children.filter((ch) => /^flame/.test(ch.name)) };
+      // The nozzle's axis, from the torch's own geometry (not from the empty's rotation: an exporter
+      // may turn an empty's axes): from the middle of the tip tube out through the middle of the
+      // nozzle; the exit is where the nozzle ends along it. Three-frame mm, torch at its base place.
+      const centre = (o) => { const a = new THREE.Vector3(); let n = 0; o.updateWorldMatrix(true, true); o.traverse((q) => { const pa = q.isMesh && q.geometry.attributes.position; for (let i = 0; pa && i < pa.count; i++) { a.add(v3.fromBufferAttribute(pa, i).applyMatrix4(q.matrixWorld)); n++; } }); return n ? a.divideScalar(n) : null; };
+      const tube = found.torch.getObjectByName('torch_tip_tube'), noz = found.torch.getObjectByName('torch_nozzle');
+      const ct = tube && centre(tube), cn = noz && centre(noz);
+      if (ct && cn) {
+        const dir = cn.clone().sub(ct).normalize(); let far = -Infinity;
+        noz.traverse((q) => { const pa = q.isMesh && q.geometry.attributes.position; for (let i = 0; pa && i < pa.count; i++) far = Math.max(far, v3.fromBufferAttribute(pa, i).applyMatrix4(q.matrixWorld).sub(ct).dot(dir)); });
+        m.torch.axis = { dir, exit: ct.clone().addScaledVector(dir, far) };
+      }
     }
     m.thirdHand = (found.workholding?.children || []).filter((ch) => THIRD_HAND.test(ch.name));
     m.tray = found.workholding?.getObjectByName('solder_tray') || null;
@@ -344,8 +363,7 @@ export class Rig {
     m.postNote = '';
     for (const p of m.posts) {
       const top = Math.max(p.hi, blockTop + 5), sc = (top - p.lo) / (p.hi - p.lo);
-      p.o.scale[axis] = sc;
-      p.o.position[axis] = p.base + p.lo * k * (1 - sc); // stretch upward from its foot
+      stretch(p, sc, axis, k); // upward from its foot
       if (POST_MAIN.test(p.o.name) && sc > 1.001) m.postNote = `The model’s ${Math.round(p.hi - p.lo)} mm post is too short here: it is drawn ${Math.round(top - p.lo)} mm tall.`;
     }
     const raise = O.boardsRaise(this.cfg.lens);
@@ -353,8 +371,7 @@ export class Rig {
     for (const p of m.plugs) p.o.position[axis] = p.base + (dz + raise) * k;
     for (const tb of m.tubes) { // the housing tube grows from the flange to the lid
       const sc = (tb.hi - tb.lo + raise) / (tb.hi - tb.lo);
-      tb.o.scale[axis] = sc;
-      tb.o.position[axis] = tb.base + tb.lo * k * (1 - sc);
+      stretch(tb, sc, axis, k);
     }
     this.lenses.position.z = mz;
     // the cable: the model's path, re-run for where the plug and the focus block are now
@@ -413,7 +430,30 @@ export class Rig {
     const m = this.model, k = m.k, axis = m.axis;
     for (const p of m.grip || []) p.o.position[axis] = p.base + lift * k;
     const r = m.gripRod;
-    if (r) { const sc = (r.hi - r.lo + lift) / (r.hi - r.lo); r.o.scale[axis] = sc; r.o.position[axis] = r.base + r.lo * k * (1 - sc); }
+    if (r) stretch(r, (r.hi - r.lo + lift) / (r.hi - r.lo), axis, k);
+  }
+
+  // Put a flame on the model's torch: `flame` is a group whose origin is the tip of its inner cone
+  // and whose +Y runs back up the flame to the nozzle, `inner` mm away. It leaves the nozzle along
+  // the nozzle's own axis and moves with the torch. False if the model has no torch to put it on.
+  attachFlame(flame, inner) {
+    const t = this.model.torch;
+    if (!t?.axis) return false;
+    const now = t.o.position.clone(); t.o.position.copy(t.base); t.o.updateWorldMatrix(true, false);
+    t.o.add(flame);
+    const inv = new THREE.Matrix4().copy(t.o.matrixWorld).invert(), k = this.model.k;
+    flame.position.copy(t.axis.exit).addScaledVector(t.axis.dir, inner).applyMatrix4(inv);
+    flame.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), t.axis.dir.clone().negate()); // the torch group is not turned
+    flame.scale.setScalar(k);
+    t.o.position.copy(now);
+    return true;
+  }
+  // The nozzle's axis now (doc mm): { exit, dir } with dir pointing out of the nozzle.
+  nozzle() {
+    const t = this.model.torch;
+    if (!t?.axis) return null;
+    const d = t.o.position.clone().sub(t.base).divideScalar(this.model.k);
+    return { exit: toDoc(t.axis.exit.clone().add(d)), dir: toDoc(t.axis.dir) };
   }
 
   // Move the model's torch bodily by `delta` (doc mm): its flame's tip stays on the joint.
@@ -444,7 +484,7 @@ export class Rig {
     return Number.isFinite(reach) ? fb.min[0] - margin - reach : null;
   }
 
-  // Every part's world box in the doc's mm frame, as the model's out/parts_*.json lists them.
+  // Every part's world box in the doc's mm frame, as the model's its own part list lists them.
   // `extra` adds parts drawn elsewhere (the chain); `skip` leaves out what the page does not show.
   partBoxes(extra = {}) {
     this.scene.updateMatrixWorld(true);

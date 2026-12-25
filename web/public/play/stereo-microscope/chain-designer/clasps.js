@@ -87,8 +87,8 @@ export function claspFor(style, width, chain = {}) {
     let wid = clamp(g * (safety ? 1.05 : 0.95), 3.5, 12), tall = clamp(g * 0.58, 2.6, 6.5);
     const sheet = 0.5, plate = 0.9;
     // No jump rings: a pair of half rings is soldered straight onto each end and
-    // the chain's end rings close through them. (Brian: a single loop and jump
-    // ring "is not looking strong".) They are halves of the chain's own rings,
+    // the chain's end rings close through them. (A single loop and jump
+    // ring is not strong enough.) They are halves of the chain's own rings,
     // same diameter and wire, and lie across the long axis of the end face where
     // there is room for that. Both ends are alike: "symmetry and beauty are related".
     const cid = chain.id || g * 0.6, cwd = chain.wd || g * 0.18;
@@ -170,10 +170,10 @@ export function claspFor(style, width, chain = {}) {
   return { ...info, parts, volume, length: xe + jr };
 }
 
-// On a heavy chain the clasp must not be a single point of failure. Brian's own
+// On a heavy chain the clasp must not be a single point of failure. One
 // 66 g byzantine lost its lobster clasp three times in twenty years; a box clasp
 // wears too, but its two safeties hold the chain when the tongue lets go.
-export const HEAVY_GRAMS = 75; // Brian's figure, 2026-12-05
+export const HEAVY_GRAMS = 75;
 
 // A warning for this clasp on a chain of this weight, or '' when it is a sound choice.
 export function claspWarning(style, grams, metalId) {

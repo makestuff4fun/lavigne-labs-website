@@ -64,8 +64,7 @@ function sized({ weave, metal, lengthMm, thick, ar, stock, clasp: claspStyle }) 
   let gauge = null, stockNote = '';
 
   if (stock) {
-    // 'mm': a metric draw plate in 0.05 mm steps (Brian's, confirmed 2026-12-05; he
-    // draws his own wire in China, where AWG is not the standard). Anything else truthy: AWG gauges.
+    // 'mm': a metric draw plate in 0.05 mm steps. Anything else truthy: AWG gauges.
     if (stock === 'mm') WD = Math.max(WIRE_STEP, Math.round(WD / WIRE_STEP) * WIRE_STEP);
     else { gauge = nearestAwg(WD); WD = awgDiameter(gauge); }
     let step = MANDREL_STEP;

@@ -1,7 +1,7 @@
 // Camera model of the shared-objective stereo microscope. Pure maths, no three.js,
-// so tools/selftest.mjs can run it under node.
+// so the self-test can run it under node.
 //
-// Frame (docs/stereo-microscope-setup.md): mm, origin = centre of the work plane,
+// Frame (the layout document): mm, origin = centre of the work plane,
 // +Z up, +X along the camera baseline (left camera at -X), +Y away from the user.
 //
 // Each eye is a pinhole at (-30 or +30, 0, f) looking straight down, with an
@@ -15,12 +15,12 @@
 // (Infinity = no washer).
 
 export const BASELINE = 60;        // mm between the two M12 lens axes
-export const SENSOR = [5.76, 3.6]; // mm, AR0234 active area per eye (16:10)
-// Lens bodies, as the Blender model builds them (build.py M12): overall length, front and middle
+export const SENSOR = [5.76, 3.6]; // mm, active area of each sensor (16:10)
+// Lens bodies, as the Blender model builds them (its M12 table): overall length, front and middle
 // diameter, back focal length (thread end to the sensor plane) and how far the lens front, where the
 // aperture washer sits, is above the cell's mounting plane. The M12 thread is the last 12.3 mm.
 //  50: the seller's drawing ("50MM 无畸变 5MP", 2/3", F2.8).
-//  75: an ESTIMATE pending Brian's measurement.  35, 25: estimates.
+//  75: an ESTIMATE, not yet measured.  35, 25: estimates.
 export const LENS_THREAD = 12.3;
 export const LENS_BODY = {
   75: { len: 45.0, front: 20, mid: 20, bfl: 6.7, above: 6, source: 'estimate' },
@@ -38,7 +38,7 @@ export const RIM = 4;              // mm of an objective's diameter lost to its 
 
 // The three quick-swap steps, then the 100 mm f310 (listed in the doc only as an alternative part).
 // `pp`: how far the cell's principal plane lies below its mounting plane (the model's cell_spec in
-// build.py): 6 mm for the 12 mm cells; 11.4 for the 100 mm f310, whose lens is 23 mm thick.
+// build script): 6 mm for the 12 mm cells; 11.4 for the 100 mm f310, whose lens is 23 mm thick.
 export const OBJECTIVES = [
   { id: '75-350', dia: 75, f: 350, step: 1, pp: 6 },
   { id: '80-250', dia: 80, f: 250, step: 2, pp: 6 },
@@ -53,7 +53,7 @@ export const carriageOffset = (ob, from = OBJECTIVES[0]) => mountZ(ob) - mountZ(
 export const LENSES = [50, 75, 35, 25];      // M12 focal lengths; 50 mm is the main lens, 75 mm (1/1.8") the high-magnification one
 export const HOLES = [Infinity, 9, 8, 6];    // no washer, then washer hole diameters in mm
 export const LENS_FNUMBER = 2.8;             // the M12 lenses wide open
-export const defaultZoom = () => 1;           // no digital zoom by default, whatever the lens (Brian, 2026-12-22)
+export const defaultZoom = () => 1;           // no digital zoom by default, whatever the lens
 export const DEFAULT = { f: 350, lens: 50, zoom: 1, hole: 8 };
 
 // Quick-swap steps (doc, "Quick-swap objectives"): the 75 mm lenses stay on, the objective

@@ -1,5 +1,5 @@
 // Stand-in for setup.glb: plain boxes and cylinders at the sizes and positions in
-// docs/stereo-microscope-setup.md, under the same node names the Blender model
+// the layout document, under the same node names the Blender model
 // uses. Shown until the GLB loads, and kept if it does not.
 //
 // Everything here is in the doc frame (mm, +Z up, +Y away from the user); the

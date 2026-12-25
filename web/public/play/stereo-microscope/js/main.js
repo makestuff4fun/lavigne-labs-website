@@ -6,22 +6,28 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'; // for a compressed export; an uncompressed one does not use it
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import * as O from './optics.js';
-import { BRIAN_HASH, chainFromHash, extractHash } from './chain-spec.js';
+import { DEFAULT_HASH, chainFromHash, extractHash } from './chain-spec.js';
 import { buildPlaceholders } from './placeholders.js';
-import { buildTorch } from './torch.js';
+import { buildTorch, FLAME_INNER } from './torch.js';
 import { Rig, PLACEHOLDER_F, partNodesOf } from './placement.js';
 import * as W from './worksetup.js';
 import HANG from './chain-hanging-data.js';
 
 const $ = (id) => document.getElementById(id);
+// What went wrong, if anything: counted so a test can ask (?report=1 prints one PAGE-REPORT line).
+const problems = [];
+window.addEventListener('error', (e) => problems.push(String(e.message || e)));
+window.addEventListener('unhandledrejection', (e) => problems.push(String(e.reason)));
+{ const ce = console.error.bind(console); console.error = (...a) => { problems.push(a.map(String).join(' ')); ce(...a); }; }
 const GROUND = 0x16181a;
 const query = new URLSearchParams(location.search);
 const qnum = (k, d) => { const v = parseFloat(query.get(k)); return Number.isFinite(v) ? v : d; };
 const PART_NAMES = ['bench', 'stand', 'carriage', 'head', 'housing_solid', 'housing_cut', 'optics_overlay', 'viewer', 'cable', 'torch', 'fan', 'workholding', 'work', 'motor_focus'];
 const OVERLAY_LAYER = 1; // drawn in the bench view only, never in the camera images
-let WORK = W.SETUPS[query.get('work') === 'hanging' ? 'hanging' : 'block']; // how the work is held (worksetup.js)
+let WORK = W.SETUPS[W.SETUPS[query.get('work')] ? query.get('work') : W.DEFAULT_SETUP]; // how the work is held (worksetup.js): ?work=hanging or ?work=block
 const LIFT = 20;              // how far the chain may be held above its rest, mm
 
 const pickOf = (list, v, d) => (list.includes(v) ? v : d);
@@ -48,7 +54,7 @@ const objective = () => O.OBJECTIVES.find((o) => o.id === state.obj);
 state.zoom = pickOf([1, 1.5, 2, 3], qnum('zoom', 0), O.defaultZoom(state.lens));
 let zoomSetByHand = query.has('zoom'); // since the last change of lens
 const setup = () => ({ f: objective().f, lens: state.lens, zoom: state.zoom, hole: state.hole || Infinity });
-const LENS_NOTE = { 50: 'Lens drawn to the seller’s drawing.', 75: 'Lens size is estimated, pending Brian’s measurement.', 35: 'Lens size is an estimate.', 25: 'Lens size is an estimate.' };
+const LENS_NOTE = { 50: 'Lens drawn to the seller’s drawing.', 75: 'Lens size is estimated, not yet measured.', 35: 'Lens size is an estimate.', 25: 'Lens size is an estimate.' };
 const LIP = 'the beams hit the cell’s lip';
 const washerName = () => (state.hole ? `${state.hole} mm hole` : 'no washer');
 
@@ -58,6 +64,7 @@ const eyeCams = { L: new THREE.Camera(), R: new THREE.Camera() };
 const viewCam = new THREE.Camera(); // the camera every eye image is drawn with: moved and re-shaped per view
 let tween = null, headF = PLACEHOLDER_F + 6; // the mounting plane's height (objective principal plane + the cell's pp), also while it travels
 let parts = {};
+let loadedWork = null; // the work setup whose model is shown
 let model = null; // rig.model: what a change of objective or lens moves (placement.js)
 let dirty = true;
 const redraw = () => { dirty = true; };
@@ -138,14 +145,11 @@ function adoptModel(found, axis, k, root, partNodes) {
   else if (Object.keys(model.marks).length) console.info('post marks agree with optics.js: ' + O.OBJECTIVES.map((o) => `${o.id} ${model.marks[o.id] ?? 'none'}`).join(', '));
   found.optics_overlay?.traverse((o) => o.layers.set(OVERLAY_LAYER));
   // The torch body is the model's (clearance-checked). The flame is the page's own soft one, put on
-  // the model's torch_tip (an empty at the nozzle exit whose +Z is the flame's direction): the
+  // the model's nozzle, along the nozzle's axis as measured from its mesh (placement.js): the
   // model's flame meshes are made for Cycles and come out as a hard blue wedge here.
   const fl = pageTorch.flame;
-  if (model.torch) {
-    for (const o of model.torch.flames) o.visible = false;
-    model.torch.tip.add(fl);
-    fl.scale.setScalar(0.001); fl.position.set(0, 0, 0.007); fl.rotation.set(-Math.PI / 2, 0, 0); // its nozzle end (7 mm up the flame) on the tip, pointing along it
-  } else { pageTorch.group.add(fl); fl.scale.setScalar(1); fl.position.set(0, 0, 0); fl.rotation.set(0, 0, 0); }
+  for (const o of model.torch?.flames || []) o.visible = false;
+  if (!rig.attachFlame(fl, FLAME_INNER)) { pageTorch.group.add(fl); fl.scale.setScalar(1); fl.position.set(0, 0, 0); fl.rotation.set(0, 0, 0); } // on the nozzle, along the nozzle's own axis
   headF = O.mountZ(objective());
   applyObjective(false);
   applyVisibility();
@@ -170,6 +174,9 @@ function applyVisibility() {
   if (model.tray) model.tray.visible = state.tray;
   for (const o of model.pick) o.visible = state.pick;
   set('motor_focus', state.motor);
+  // a setup's model may have no tray, pick or motorised focus: then there is nothing to show or hide
+  $('t-tray').parentElement.hidden = !model.tray; $('t-pick').parentElement.hidden = !model.pick.length; $('t-motor').parentElement.hidden = !parts.motor_focus;
+  $('t-third').parentElement.hidden = !model.thirdHand.length;
   heat.on.value = state.heat ? 1 : 0;
   set('fan', state.fan);
   set('workholding', state.workholding);
@@ -180,9 +187,10 @@ function applyVisibility() {
   redraw();
 }
 
-// fetch() for a served page; XMLHttpRequest as well, because fetch refuses file:// addresses
+// fetch() for a served page (revalidated with the server, so a new export is picked up without
+// defeating the cache); XMLHttpRequest as well, because fetch refuses file:// addresses
 function getBytes(url) {
-  return fetch(url).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.arrayBuffer(); })
+  return fetch(url, { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.arrayBuffer(); })
     .catch(() => new Promise((ok, fail) => {
       const x = new XMLHttpRequest();
       x.open('GET', url); x.responseType = 'arraybuffer';
@@ -193,9 +201,20 @@ function getBytes(url) {
 }
 
 function loadModel() {
-  const status = $('model-status'), want = WORK, url = query.get('glb') || WORK.glb; // ?glb= is for testing another export
+  const status = $('model-status'), want = WORK, url = WORK.glb;
   const fallback = (why) => {
-    status.textContent = `Blender model (${url.replace('./', '')}) ${why}: showing placeholder boxes at the layout’s sizes.`;
+    if (want !== WORK) return;
+    if (loadedWork && loadedWork !== WORK) { // the other setup's model did not arrive: stay with the one that is shown
+      const failed = WORK.name;
+      WORK = loadedWork;
+      Object.assign(state, { x: 0, y: 0, z: NaN, rot: 0, selected: -1, third: WORK.id === 'hanging' });
+      $('t-third').checked = state.third; pressed('work', WORK.id);
+      applyVisibility();
+      $('work-note').textContent = `The model for “${failed}” ${why}, so this setup is still shown.`;
+      status.textContent = `The model for “${failed}” ${why}.`; status.classList.add('warn');
+      return;
+    }
+    status.textContent = `The model (${url.replace('./', '')}) ${why}: showing plain boxes at the layout’s sizes instead.`;
     status.classList.add('warn');
     document.documentElement.dataset.model = 'placeholder';
     redraw();
@@ -218,15 +237,16 @@ function loadModel() {
     pageTorch.group.add(pageTorch.flame);
     tween = null; rig.cellAt = null;
     scene.add(root);
+    loadedWork = want;
     adoptModel(found, 'y', 0.001, root, partNodesOf(gltf));
     const missing = PART_NAMES.filter((n) => !found[n] && n !== 'work');
-    status.textContent = missing.length ? `Blender model loaded; not in it: ${missing.join(', ')}.` : 'Blender model loaded.';
+    status.textContent = missing.length ? `Model loaded; not in it: ${missing.join(', ')}.` : 'Model loaded.';
     status.classList.toggle('warn', missing.length > 0);
     document.documentElement.dataset.model = 'glb';
   };
-  getBytes(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now())
-    .then((bytes) => new GLTFLoader().parse(bytes, '', use, (err) => { console.error(err); fallback('could not be read'); }))
-    .catch(() => fallback('not found'));
+  getBytes(url)
+    .then((bytes) => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parse(bytes, '', use, (err) => { console.error(err); fallback('could not be read'); }))
+    .catch(() => fallback('was not found'));
 }
 
 // Camera position and target (three frame, mm). The bench view stands in front of the
@@ -239,6 +259,7 @@ function lookAt(name) {
     bench: [[-560, 470, -360], [0, 150, 0]], // from behind the bench on the left: the user faces the view, their arms do not hide the work
     head: [[265, headF + 64, 300], [55, headF + 8, 0]], // aimed right of the axis: room for the label
     work: [[45, 75, 105], [0, 0, 0]],
+    torch: [[-34, 16, 30], [7, 7, 5]], // the torch's tip and flame from the side (for checking; no button)
   };
   const [p, t] = looks[name] || looks.bench;
   state.look = looks[name] ? name : 'bench';
@@ -382,7 +403,7 @@ function chainNote() {
     + `. Under the scope: a cut section of ${chain.rings.length} rings, ${chain.sectionMm.toFixed(0)} mm, at true size.`;
 }
 
-// Soldering heat: the metal glows dull orange-red at the joint, fading over a few mm.
+// Soldering heat: the metal glows a dull orange at the joint, fading over a few mm.
 // Added to the chain designer's metal as emitted light, by distance from the joint.
 const heat = { at: { value: new THREE.Vector3() }, on: { value: 1 } };
 function heatGlow(material) {
@@ -480,23 +501,23 @@ function setWork(id, load = true) {
   $('t-third').checked = state.third;
   pressed('work', id);
   $('work-note').textContent = '';
-  if (id === 'hanging' && chain && chain.hash !== HANG.hash) { buildChain(HANG.hash, 'The hanging setup shows Brian’s chain.'); history.replaceState(null, '', location.pathname + location.search); }
+  if (id === 'hanging' && chain && chain.hash !== HANG.hash) { buildChain(HANG.hash, null); $('work-note').textContent = 'The hanging setup shows the default chain (Byzantine, 18k), not the one that was loaded.'; history.replaceState(null, '', location.pathname + location.search); }
   if (load) loadModel();
 }
 
 function chainFromAddress(first) {
   const got = extractHash(location.hash);
-  if (got?.hash && got.hash !== HANG.hash && WORK.id === 'hanging') { // the hanging rings exist for Brian's chain only
+  if (got?.hash && got.hash !== HANG.hash && WORK.id === 'hanging') { // the hanging rings exist for the default chain only
     setWork('block', false);
     $('work-note').textContent = 'Another chain can only be shown lying on the block.';
   }
   if (got?.section) { state.section = Math.min(160, Math.max(30, got.section)); $('s-section').value = state.section; $('o-section').textContent = `${state.section} mm`; }
   if (got?.hash) {
     if (buildChain(got.hash, 'Showing the chain from this page’s address.')) return;
-    $('link-note').textContent = 'The chain in this page’s address could not be read, so Brian’s chain is shown.';
+    $('link-note').textContent = 'The chain in this page’s address could not be read, so the default chain (Byzantine, 18k) is shown.';
     $('link-note').classList.add('bad');
   }
-  buildChain(BRIAN_HASH, first ? 'Showing Brian’s chain (the default).' : null);
+  buildChain(DEFAULT_HASH, first ? 'Showing the default chain (Byzantine, 18k).' : null);
 }
 
 // ---------- the two eyes ----------
@@ -713,7 +734,7 @@ function readouts() {
   $('s-x').value = state.x; $('s-y').value = state.y; $('s-z').value = state.z; $('s-rot').value = state.rot;
 }
 
-// The same checks as tools/selftest.mjs, on the real three.js cameras the page renders with.
+// The same checks as the self-test, on the real three.js cameras the page renders with.
 function cameraSelfTest() {
   doc.updateMatrixWorld(true);
   const f = O.field(setup()), v = new THREE.Vector3();
@@ -860,6 +881,7 @@ function layoutHeadset() {
     + `The picture is the whole camera frame at 1:1 (${O.HEADSET_PX_PER_DEG} px per degree): ${O.frameDeg()[0].toFixed(0)}° wide.`;
 }
 
+if (query.get('clean') === '1') document.documentElement.classList.add('clean'); // for a preview picture: no status line, no hint
 if (init()) {
   layoutHeadset();
   lookAt(query.get('look') || 'bench');
@@ -875,6 +897,10 @@ if (init()) {
     const [k, v] = item.split(':'), el = document.querySelector(`[data-${k}="${v}"]`) || document.getElementById(k);
     if (el) el.click(); else console.error(`click hook: nothing matches ${item}`);
   }, 900 * (i + 1)));
+  if (query.get('report') === '1') setTimeout(() => console.info('PAGE-REPORT ' + JSON.stringify({
+    problems, model: document.documentElement.dataset.model || null, work: WORK.id, shown: loadedWork?.id || null, rings: shown.length,
+    cameraTest: document.documentElement.dataset.cameraTest, status: $('model-status').textContent, workNote: $('work-note').textContent, preset: $('preset-state').textContent,
+  })), qnum('reportAfter', 5000));
   frame();
 } else {
   // no WebGL: still show the chain's sizes

@@ -1,5 +1,5 @@
 // How the work is held, and where the chain may go. Pure (no three.js, no DOM): the page, the
-// self-test and tools/page-parts.mjs share it.
+// self-test and the placement check share it.
 //
 // One setup so far: the chain lying on the charcoal block. A setup says where the chain rests,
 // how far it may be moved without leaving its support or running into something, and where the
@@ -81,6 +81,9 @@ export function ringsBox(rings, Rc, wr, part = null) {
   return { min, max };
 }
 
+// The setup the page opens with; ?work=hanging or ?work=block chooses one.
+export const DEFAULT_SETUP = 'block';
+
 export const SETUPS = {
   hanging: {
     id: 'hanging',
@@ -91,7 +94,7 @@ export const SETUPS = {
     // and the hanging run turned about the plumb line.
     limits: { lift: [-3, 10], turn: [-45, 45] }, // lower than 3 mm the bend would press into the block
     // The torch can follow a picked ring only near the top of the run: further down its nozzle
-    // would touch the rings above the one picked (tools/page-overlaps.mjs: 1.7 mm clear at 9 mm, touching at 12).
+    // would touch the rings above the one picked (the overlap check: 1.7 mm clear at 9 mm, touching at 12).
     reachBelowJoint: 9,
     clamp(ask) { const cl = (v, [lo, hi]) => Math.min(hi, Math.max(lo, Number.isFinite(v) ? v : 0)); return { lift: cl(ask.lift, this.limits.lift), turn: cl(ask.turn, this.limits.turn) }; },
     // where the torch points: the seam (the top of the gripped ring), or the top of a picked ring within reach

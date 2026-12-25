@@ -5,7 +5,8 @@
 import * as THREE from 'three';
 
 export const TORCH_DIR = new THREE.Vector3(0.606, -0.364, 0.707).normalize(); // from the joint, up along the torch
-const INNER = 7;   // mm, the pointed blue inner cone
+export const FLAME_INNER = 7; // mm, the pointed blue inner cone
+const INNER = FLAME_INNER;
 const OUTER = 40;  // mm, the soft outer flame, from the nozzle on past the joint
 
 // a part of the torch from t0 to t1 mm up its axis, radius r0 to r1
@@ -35,7 +36,7 @@ export function buildTorch() {
   // inner cone: its tip at the origin (the joint), its base at the nozzle
   const inner = new THREE.Mesh(new THREE.ConeGeometry(1.25, INNER, 24, 1, true),
     new THREE.MeshBasicMaterial({ color: 0x9fd0ff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
-  inner.rotation.x = Math.PI; inner.position.y = INNER / 2;
+  inner.rotation.x = Math.PI; inner.position.y = INNER / 2; inner.name = 'flame_inner_cone';
   const core = new THREE.Mesh(new THREE.ConeGeometry(0.6, INNER * 0.8, 16),
     new THREE.MeshBasicMaterial({ color: 0xeaf6ff, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false }));
   core.rotation.x = Math.PI; core.position.y = INNER - INNER * 0.4;
@@ -63,6 +64,7 @@ export function buildTorch() {
       transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
     }));
 
+  outer.name = 'flame_outer_plume';
   // the flame lights the metal around the joint
   const glow = new THREE.PointLight(0xbfd6ff, 0.6, 70, 0);
   glow.position.y = INNER * 0.4;
