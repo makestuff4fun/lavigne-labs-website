@@ -21,7 +21,7 @@ const query = new URLSearchParams(location.search);
 const qnum = (k, d) => { const v = parseFloat(query.get(k)); return Number.isFinite(v) ? v : d; };
 const PART_NAMES = ['bench', 'stand', 'carriage', 'head', 'housing_solid', 'housing_cut', 'optics_overlay', 'viewer', 'cable', 'torch', 'fan', 'workholding', 'work', 'motor_focus'];
 const OVERLAY_LAYER = 1; // drawn in the bench view only, never in the camera images
-let WORK = W.SETUPS[query.get('work') === 'block' ? 'block' : 'hanging']; // how the work is held (worksetup.js)
+let WORK = W.SETUPS[query.get('work') === 'hanging' ? 'hanging' : 'block']; // how the work is held (worksetup.js)
 const LIFT = 20;              // how far the chain may be held above its rest, mm
 
 const pickOf = (list, v, d) => (list.includes(v) ? v : d);
