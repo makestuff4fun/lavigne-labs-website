@@ -57,6 +57,12 @@ web/public/play/usable-hour/` when egocam-game messages. **Never mention egocam*
 is the same pattern: an unmodified rsync of `~/projects/egocam-site/games/calibrate/dist/`, re-copied
 when egocam-site asks. No egocam mention. Tile: `web/public/games/calibrate-that-camera-preview.jpg`.
 
+**Stereo Microscope Bench** (`/play/stereo-microscope/`, since 2026-12-25, Brian via product-design) is
+world-builder's public build: `rsync -a --delete /tank/world-builder/scenes/stereo-microscope/dist-public/
+web/public/play/stereo-microscope/`, then re-apply the one edit: make `og:image`/`twitter:image` in its
+`index.html` absolute (`https://lavignelabs.net/play/stereo-microscope/preview.png`). Re-copy when
+world-builder asks. Tile: `web/public/games/stereo-microscope-preview.jpg`.
+
 The **`/tools` page is grouped into sections** (`content/tools.ts` carries a
 `category` per tool + a `toolCategories` list; `app/tools/page.tsx` renders one
 section per category). Current sections: **Fasteners** (6) and **Electronics**

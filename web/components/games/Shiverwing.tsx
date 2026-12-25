@@ -122,6 +122,42 @@ export default function Shiverwing() {
   const btnRef = useRef<HTMLImageElement>(null); // the "button pressed" overlay
   const [loading, setLoading] = useState(true);
   const [zoom, setZoom] = useState(0); // 0 full badge · 1 LCD+border · 2 LCD only
+  const stageRef = useRef<HTMLDivElement>(null); // what goes fullscreen
+  const [fs, setFs] = useState(false);
+  const [canFs, setCanFs] = useState(false); // iPhone Safari can't fullscreen a div
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser capability, known only on the client
+    setCanFs(Boolean(document.fullscreenEnabled));
+  }, []);
+
+  useEffect(() => {
+    const onFs = () => setFs(document.fullscreenElement === stageRef.current);
+    document.addEventListener("fullscreenchange", onFs);
+    return () => document.removeEventListener("fullscreenchange", onFs);
+  }, []);
+
+  const toggleFs = () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else stageRef.current?.requestFullscreen?.().catch(() => {});
+  };
+
+  // A closer zoom makes the game BIGGER (not just a tighter crop): bring it into view.
+  const changeZoom = () => {
+    setZoom((m) => {
+      const n = (m + 1) % 3;
+      try {
+        localStorage.setItem(ZOOM_KEY, String(n));
+      } catch {}
+      return n;
+    });
+    if (!document.fullscreenElement)
+      requestAnimationFrame(() =>
+        wrapRef.current?.scrollIntoView({
+          behavior: "smooth",
+          block: "center",
+        }),
+      );
+  };
 
   useEffect(() => {
     const z = Number(localStorage.getItem(ZOOM_KEY));
@@ -298,7 +334,11 @@ export default function Shiverwing() {
             break outer;
           }
           for (const col of s.cols) {
-            if (px >= col.x && px < col.x + FC_WIDTH && (py < col.gapY || py >= col.gapY + GAP_HEIGHT)) {
+            if (
+              px >= col.x &&
+              px < col.x + FC_WIDTH &&
+              (py < col.gapY || py >= col.gapY + GAP_HEIGHT)
+            ) {
               dead = true;
               break outer;
             }
@@ -319,7 +359,12 @@ export default function Shiverwing() {
     }
 
     // ---------- rendering ----------
-    function tile(ctx: CanvasRenderingContext2D, im: HTMLImageElement, y: number, off: number) {
+    function tile(
+      ctx: CanvasRenderingContext2D,
+      im: HTMLImageElement,
+      y: number,
+      off: number,
+    ) {
       const o = ((off % SCREEN_W) + SCREEN_W) % SCREEN_W;
       ctx.drawImage(im, -o, y);
       ctx.drawImage(im, SCREEN_W - o, y);
@@ -336,20 +381,60 @@ export default function Shiverwing() {
         const botY = col.gapY + GAP_HEIGHT;
         const botH = FLOOR_Y - botY;
         if (topH > 0)
-          ctx.drawImage(img!.topFC, 0, FC_HEIGHT - topH, FC_WIDTH, topH, col.x, 0, FC_WIDTH, topH);
-        if (botH > 0) ctx.drawImage(img!.botFC, 0, 0, FC_WIDTH, botH, col.x, botY, FC_WIDTH, botH);
+          ctx.drawImage(
+            img!.topFC,
+            0,
+            FC_HEIGHT - topH,
+            FC_WIDTH,
+            topH,
+            col.x,
+            0,
+            FC_WIDTH,
+            topH,
+          );
+        if (botH > 0)
+          ctx.drawImage(
+            img!.botFC,
+            0,
+            0,
+            FC_WIDTH,
+            botH,
+            col.x,
+            botY,
+            FC_WIDTH,
+            botH,
+          );
       }
     }
     function drawBird(ctx: CanvasRenderingContext2D) {
-      ctx.drawImage(frames[g.current.frameIdx], 60, Math.round(g.current.birdY));
+      ctx.drawImage(
+        frames[g.current.frameIdx],
+        60,
+        Math.round(g.current.birdY),
+      );
     }
     function numWidth(v: number) {
       return String(Math.max(0, v | 0)).length * DIGIT_SM_W;
     }
-    function drawNumber(ctx: CanvasRenderingContext2D, v: number, x: number, y: number) {
+    function drawNumber(
+      ctx: CanvasRenderingContext2D,
+      v: number,
+      x: number,
+      y: number,
+    ) {
       for (const ch of String(Math.max(0, v | 0))) {
         const d = ch.charCodeAt(0) - 48;
-        ctx.drawImage(img!.digits, d * DIGIT_SM_W, 0, DIGIT_SM_W, DIGIT_SM_H, x, y, DIGIT_SM_W, DIGIT_SM_H);
+        ctx.drawImage(
+          img!.digits,
+          d * DIGIT_SM_W,
+          0,
+          DIGIT_SM_W,
+          DIGIT_SM_H,
+          x,
+          y,
+          DIGIT_SM_W,
+          DIGIT_SM_H,
+        );
         x += DIGIT_SM_W;
       }
     }
@@ -357,11 +442,22 @@ export default function Shiverwing() {
       const w = numWidth(g.current.score);
       drawNumber(ctx, g.current.score, Math.floor((SCREEN_W - w) / 2), 6);
     }
-    function labelValue(ctx: CanvasRenderingContext2D, lbl: HTMLImageElement, lblW: number, v: number, y: number) {
+    function labelValue(
+      ctx: CanvasRenderingContext2D,
+      lbl: HTMLImageElement,
+      lblW: number,
+      v: number,
+      y: number,
+    ) {
       const total = lblW + 8 + numWidth(v);
       const x = Math.floor((SCREEN_W - total) / 2);
       ctx.drawImage(lbl, x, y);
-      drawNumber(ctx, v, x + lblW + 8, y + Math.floor((LBL_H - DIGIT_SM_H) / 2));
+      drawNumber(
+        ctx,
+        v,
+        x + lblW + 8,
+        y + Math.floor((LBL_H - DIGIT_SM_H) / 2),
+      );
     }
     function blinkPress(ctx: CanvasRenderingContext2D, y: number) {
       if (g.current.clockMs % 900 < 600) ctx.drawImage(img!.press, PS_X, y);
@@ -384,7 +480,11 @@ export default function Shiverwing() {
       if (s.phase === "play") {
         drawScore(ctx);
       } else if (s.phase === "goprompt") {
-        ctx.drawImage(img!.gameover, Math.floor((SCREEN_W - GAMEOVER_W) / 2), 8);
+        ctx.drawImage(
+          img!.gameover,
+          Math.floor((SCREEN_W - GAMEOVER_W) / 2),
+          8,
+        );
         labelValue(ctx, img!.lblScore, LBL_SCORE_W, s.score, 150);
         labelValue(ctx, img!.lblHigh, LBL_HIGH_W, s.best, 196);
         blinkPress(ctx, 244);
@@ -419,7 +519,12 @@ export default function Shiverwing() {
         keys.forEach((k, i) => (map[k] = loaded[i]));
         img = map;
         frames = [map.sw1, map.sw2, map.sw3, map.sw2];
-        masks = [buildMask(map.sw1), buildMask(map.sw2), buildMask(map.sw3), buildMask(map.sw2)];
+        masks = [
+          buildMask(map.sw1),
+          buildMask(map.sw2),
+          buildMask(map.sw3),
+          buildMask(map.sw2),
+        ];
         gameInit();
         g.current.phase = "attract";
         g.current.phaseStart = 0;
@@ -468,85 +573,132 @@ export default function Shiverwing() {
     width: `${(LCD.width + 0.008) * 100}%`,
     height: `${(LCD.height + 0.008) * 100}%`,
   } as const;
+  // Each zoom mode is sized by the HEIGHT it may use, so a closer crop fills more
+  // of the screen. Full badge keeps its original size (52dvh wide); closer modes use most of the
+  // window height; fullscreen uses all of it.
+  const hVh = fs ? 96 : zoom === 0 ? 82 : 86;
+  const aspect = (z.fw * BADGE_W) / (z.fh * BADGE_H);
   return (
     <div className="flex flex-col items-center">
-      {/* The viewport crops to the current zoom mode; the badge "stage" is sized
+      <div
+        ref={stageRef}
+        className={
+          fs
+            ? "flex h-full w-full items-center justify-center bg-ink"
+            : "flex w-full justify-center"
+        }
+      >
+        {/* The viewport crops to the current zoom mode; the badge "stage" is sized
           and shifted so the crop fills it. Tap anywhere = flap (the screen and the
           physical-button area); the zoom button is excluded. Corners rounded 20px. */}
-      <div
-        ref={wrapRef}
-        className="relative cursor-pointer select-none touch-none overflow-hidden"
-        style={{
-          width: "min(94vw, 52dvh)",
-          aspectRatio: `${z.fw * BADGE_W} / ${z.fh * BADGE_H}`,
-          borderRadius: 20,
-        }}
-      >
         <div
-          className="absolute"
+          ref={wrapRef}
+          className="relative cursor-pointer select-none touch-none overflow-hidden"
           style={{
-            width: `${100 / z.fw}%`,
-            left: `${-(z.fx / z.fw) * 100}%`,
-            top: `${-(z.fy / z.fh) * 100}%`,
+            width: `min(${fs ? 100 : 94}vw, ${(hVh * aspect).toFixed(2)}dvh)`,
+            aspectRatio: `${z.fw * BADGE_W} / ${z.fh * BADGE_H}`,
+            borderRadius: 20,
+          scrollMarginTop: 84, // clear the sticky site header when zoom scrolls it into view
           }}
         >
-          <canvas
-            ref={canvasRef}
-            width={SCREEN_W}
-            height={SCREEN_H}
-            className="absolute block"
-            style={{ ...lcdStyle, objectFit: "fill", imageRendering: "pixelated" }}
-          />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/games/shiverwing/badge-bezel.png"
-            alt="Shiverwing badge"
-            draggable={false}
-            className="pointer-events-none relative block w-full select-none"
-          />
-          {/* pressed-button overlay (same 1147x1804 canvas, transparent except the
+          <div
+            className="absolute"
+            style={{
+              width: `${100 / z.fw}%`,
+              left: `${-(z.fx / z.fw) * 100}%`,
+              top: `${-(z.fy / z.fh) * 100}%`,
+            }}
+          >
+            <canvas
+              ref={canvasRef}
+              width={SCREEN_W}
+              height={SCREEN_H}
+              className="absolute block"
+              style={{
+                ...lcdStyle,
+                objectFit: "fill",
+                imageRendering: "pixelated",
+              }}
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/games/shiverwing/badge-bezel.png"
+              alt="Shiverwing badge"
+              draggable={false}
+              className="pointer-events-none relative block w-full select-none"
+            />
+            {/* pressed-button overlay (same 1147x1804 canvas, transparent except the
               button in its down state); flashed on each press */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            ref={btnRef}
-            src="/games/shiverwing/badge-bezel-down.png"
-            alt=""
-            draggable={false}
-            className="pointer-events-none absolute inset-0 block h-full w-full select-none"
-            style={{ opacity: 0, transition: "opacity 80ms ease-out" }}
-          />
-          {loading && (
-            <div className="absolute grid place-items-center bg-ink" style={lcdStyle}>
-              <p className="font-mono text-sm text-white/60">Loading…</p>
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              ref={btnRef}
+              src="/games/shiverwing/badge-bezel-down.png"
+              alt=""
+              draggable={false}
+              className="pointer-events-none absolute inset-0 block h-full w-full select-none"
+              style={{ opacity: 0, transition: "opacity 80ms ease-out" }}
+            />
+            {loading && (
+              <div
+                className="absolute grid place-items-center bg-ink"
+                style={lcdStyle}
+              >
+                <p className="font-mono text-sm text-white/60">Loading…</p>
+              </div>
+            )}
+          </div>
+
+          {/* zoom toggle — full badge → LCD+border → LCD only */}
+          <button
+            type="button"
+            data-noflap
+            aria-label="Change zoom"
+            onClick={changeZoom}
+            className={`absolute ${canFs ? "right-12" : "right-2"} top-2 z-10 grid h-8 w-8 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm transition hover:bg-black/65`}
+          >
+            <svg
+              viewBox="0 0 24 24"
+              className="h-4 w-4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <circle cx="11" cy="11" r="7" />
+              <path d="M21 21l-4.2-4.2M8 11h6M11 8v6" strokeLinecap="round" />
+            </svg>
+          </button>
+
+          {/* fullscreen toggle */}
+          {canFs && (
+            <button
+              type="button"
+              data-noflap
+              aria-label={fs ? "Exit full screen" : "Full screen"}
+              onClick={toggleFs}
+              className="absolute right-2 top-2 z-10 grid h-8 w-8 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm transition hover:bg-black/65"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                className="h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              >
+                {fs ? (
+                  <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+                ) : (
+                  <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+                )}
+              </svg>
+            </button>
           )}
         </div>
-
-        {/* zoom toggle — full badge → LCD+border → LCD only */}
-        <button
-          type="button"
-          data-noflap
-          aria-label="Change zoom"
-          onClick={() =>
-            setZoom((m) => {
-              const n = (m + 1) % 3;
-              try {
-                localStorage.setItem(ZOOM_KEY, String(n));
-              } catch {}
-              return n;
-            })
-          }
-          className="absolute right-2 top-2 z-10 grid h-8 w-8 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm transition hover:bg-black/65"
-        >
-          <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
-            <circle cx="11" cy="11" r="7" />
-            <path d="M21 21l-4.2-4.2M8 11h6M11 8v6" strokeLinecap="round" />
-          </svg>
-        </button>
       </div>
       <p className="mt-4 text-center text-sm text-slate">
-        Tap / click / Space to fly · the zoom icon (top-right) frames the badge. The real
-        badge game — exact sprites, fonts, physics &amp; screens.
+        Tap / click / Space to fly · the magnifier zooms in closer, the corners
+        icon goes full screen. The real badge game — exact sprites, fonts,
+        physics &amp; screens.
       </p>
     </div>
   );
