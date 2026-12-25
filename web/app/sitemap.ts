@@ -23,6 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/play/chain-designer",
     "/play/usable-hour",
     "/play/calibrate-that-camera",
+    "/play/stereo-microscope",
     "/api/v1/index.json",
     "/openapi.json",
   ];

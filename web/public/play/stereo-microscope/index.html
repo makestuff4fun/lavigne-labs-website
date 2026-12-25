@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stereo microscope bench</title>
+<link rel="stylesheet" href="styles.css">
+<script type="importmap">
+{ "imports": {
+  "three": "./vendor/three/build/three.module.js",
+  "three/addons/": "./vendor/three/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<canvas id="gl" aria-hidden="true"></canvas>
+
+<div class="app">
+  <header class="top">
+    <h1>Stereo microscope bench</h1>
+    <p>Two parallel cameras 60 mm apart look down through one shared objective. Change the objective, the lenses or the work and watch both camera images.</p>
+    <p class="status" id="model-status" role="status">Loading the model…</p>
+  </header>
+
+  <section class="stage" id="main-view" aria-label="The bench in 3D">
+    <div class="stage-bar">
+      <div class="seg" role="group" aria-label="Look at">
+        <button type="button" data-look="bench">Whole bench</button>
+        <button type="button" data-look="head">Scope head</button>
+        <button type="button" data-look="work">Work</button>
+      </div>
+    </div>
+    <p class="hint">Click a ring to point the torch at it. Lying on the block, the chain can be dragged. Drag elsewhere to orbit, wheel to zoom, right-drag to pan.</p>
+    <p class="fail" id="fail" hidden></p>
+  </section>
+
+  <aside class="side">
+    <section class="scope" aria-label="What the two cameras see">
+      <div class="eyes" id="eyes">
+        <figure class="eye" id="eye-a"><figcaption id="tag-a">Left camera</figcaption></figure>
+        <figure class="eye" id="eye-b"><figcaption id="tag-b">Right camera</figcaption></figure>
+      </div>
+      <div class="row">
+        <span class="lab">Quick swap</span>
+        <div class="seg" role="group" aria-label="Quick-swap step">
+          <button type="button" data-preset="step1">Step 1</button>
+          <button type="button" data-preset="step2">Step 2</button>
+          <button type="button" data-preset="step3">Step 3</button>
+          <button type="button" data-preset="find">Find it</button>
+        </div>
+        <span class="lab" id="preset-state" role="status"></span>
+      </div>
+      <div class="row">
+        <span class="lab">Objective</span>
+        <div class="seg" role="group" aria-label="Objective lens">
+          <button type="button" data-obj="75-350">75 mm, f 350</button>
+          <button type="button" data-obj="80-250">80 mm, f 250</button>
+          <button type="button" data-obj="100-202">100 mm, f 202</button>
+          <button type="button" data-obj="100-310" title="Not one of the three quick-swap steps">100 mm, f 310 (alternative)</button>
+        </div>
+      </div>
+      <div class="row">
+        <span class="lab">Camera lenses</span>
+        <div class="seg" role="group" aria-label="M12 lens focal length">
+          <button type="button" data-lens="75">75 mm</button>
+          <button type="button" data-lens="50">50 mm</button>
+          <button type="button" data-lens="35">35 mm</button>
+          <button type="button" data-lens="25">25 mm</button>
+        </div>
+        <span class="lab" id="lens-note"></span>
+      </div>
+      <div class="row">
+        <span class="lab">Digital zoom</span>
+        <div class="seg" role="group" aria-label="Digital zoom">
+          <button type="button" data-zoom="1">1×</button>
+          <button type="button" data-zoom="1.5">1.5×</button>
+          <button type="button" data-zoom="2">2× zoom</button>
+          <button type="button" data-zoom="3">3×</button>
+        </div>
+        <span class="lab">Aperture washer</span>
+        <div class="seg" role="group" aria-label="Aperture washer on each lens">
+          <button type="button" data-hole="0">No washer</button>
+          <button type="button" data-hole="9">9 mm hole</button>
+          <button type="button" data-hole="8">8 mm hole</button>
+          <button type="button" data-hole="6">6 mm hole</button>
+        </div>
+      </div>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="cross"> Cross-eye (swap sides)</label>
+        <label class="check"><input type="checkbox" id="ringlight" checked> Ring light</label>
+        <label class="check"><input type="checkbox" id="dof" checked> Focus blur</label>
+      </div>
+    </section>
+
+    <section class="headset" aria-label="How big it looks in the headset">
+      <h2>In the headset, uncropped</h2>
+      <div class="hs-wrap">
+        <div class="hs-view" id="hs-view">
+          <div class="hs-field" id="hs-field"></div>
+          <figure class="hs-frame" id="hs-frame"></figure>
+        </div>
+        <div class="hs-text">
+          <p id="hs-size"></p>
+          <div class="seg" role="group" aria-label="Which camera">
+            <button type="button" data-hseye="L">Left eye</button>
+            <button type="button" data-hseye="R">Right eye</button>
+          </div>
+          <p class="note" id="hs-legend"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="strip" aria-label="The same joint at the three steps">
+      <h2>The three steps, side by side</h2>
+      <div class="strip-row">
+        <figure data-strip="step1"><div class="strip-img" id="strip-step1"></div><figcaption id="cap-step1"></figcaption></figure>
+        <figure data-strip="step2"><div class="strip-img" id="strip-step2"></div><figcaption id="cap-step2"></figcaption></figure>
+        <figure data-strip="step3"><div class="strip-img" id="strip-step3"></div><figcaption id="cap-step3"></figcaption></figure>
+      </div>
+      <p class="note">Left camera, whole frame, 75 mm lenses with 8 mm washers. Click a step to switch to it.</p>
+    </section>
+
+    <dl class="readouts" aria-label="Live numbers">
+      <div><dt id="r-pos-label">Chain centre</dt><dd id="r-pos">0.0, 0.0, 0.0 mm</dd></div>
+      <div><dt>Focus</dt><dd id="r-focus">in focus</dd></div>
+      <div><dt>Magnification</dt><dd id="r-mag">0.214×</dd></div>
+      <div><dt>Field at the work</dt><dd id="r-field">28.8 × 18.0 mm</dd></div>
+      <div><dt>Convergence</dt><dd id="r-conv">13.7°</dd></div>
+      <div><dt>Depth of field</dt><dd id="r-dof">4.4 mm</dd></div>
+      <div><dt>Aperture</dt><dd id="r-ap">9.0 mm, f/8.3</dd></div>
+      <div><dt>Working distance</dt><dd id="r-wd">350 mm</dd></div>
+      <div><dt>Beam clearance at the objective</dt><dd id="r-clear">clear by 0.5 mm per side</dd></div>
+      <p class="note" id="beam-note" role="status"></p>
+    </dl>
+
+    <div class="controls">
+      <fieldset>
+        <legend>The work</legend>
+        <div class="row">
+          <span class="lab">Work</span>
+          <div class="seg" role="group" aria-label="How the chain is held">
+            <button type="button" data-work="hanging">Hanging from tweezers</button>
+            <button type="button" data-work="block">Lying on the block</button>
+          </div>
+          <span class="lab" id="work-note" role="status"></span>
+        </div>
+        <label class="slide" id="row-x"><span>Left / right</span><input type="range" id="s-x" min="-40" max="40" step="0.1" value="0"><output id="o-x">0.0 mm</output></label>
+        <label class="slide" id="row-y"><span>Near / far</span><input type="range" id="s-y" min="-40" max="40" step="0.1" value="0"><output id="o-y">0.0 mm</output></label>
+        <label class="slide"><span>Height</span><input type="range" id="s-z" min="-6" max="30" step="0.1" value="-1.3"><output id="o-z">0.0 mm</output></label>
+        <label class="slide"><span>Turn</span><input type="range" id="s-rot" min="-180" max="180" step="1" value="0"><output id="o-rot">0°</output></label>
+        <div class="row">
+          <button type="button" id="b-reset">Back to the middle</button>
+          <button type="button" id="b-rest">Set it down</button>
+          <button type="button" id="b-unselect" hidden>Joint back to the work point</button>
+        </div>
+        <p class="note" id="chain-limits" role="status"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Show</legend>
+        <div class="row">
+          <div class="seg" role="group" aria-label="Housing">
+            <button type="button" data-housing="cut">Housing cut open</button>
+            <button type="button" data-housing="solid">Closed</button>
+          </div>
+          <label class="check"><input type="checkbox" id="t-optics" checked> Light paths</label>
+          <label class="check"><input type="checkbox" id="t-viewer" checked> User and cable</label>
+          <label class="check"><input type="checkbox" id="t-torch" checked> Torch</label>
+          <label class="check"><input type="checkbox" id="t-flame" checked> Flame</label>
+          <label class="check"><input type="checkbox" id="t-heat" checked> Joint at soldering heat</label>
+          <label class="check"><input type="checkbox" id="t-fan" checked> Fume fan</label>
+          <label class="check"><input type="checkbox" id="t-workholding" checked> Soldering block</label>
+          <label class="check"><input type="checkbox" id="t-third"> Third hand and tweezers</label>
+          <label class="check"><input type="checkbox" id="t-tray" checked> Solder tray</label>
+          <label class="check"><input type="checkbox" id="t-pick" checked> Solder pick</label>
+          <label class="check"><input type="checkbox" id="t-motor"> Motorised focus</label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Chain</legend>
+        <p class="spec" id="chain-spec"></p>
+        <label class="slide" id="row-section"><span>Section shown</span><input type="range" id="s-section" min="30" max="160" step="1" value="72"><output id="o-section">72 mm</output></label>
+        <label class="paste">
+          <span>To load another chain, paste its chain designer link here, or add it to this page's address after <code>#chain=</code></span>
+          <span class="paste-row"><input type="text" id="link" spellcheck="false" autocomplete="off" placeholder="…/chain-designer/#weave=byzantine&amp;metal=18ky&amp;…"><button type="button" id="b-load">Load chain</button></span>
+        </label>
+        <p class="note" id="link-note" role="status"></p>
+      </fieldset>
+    </div>
+  </aside>
+</div>
+
+<script type="module" src="js/main.js"></script>
+<noscript>This page needs JavaScript and WebGL.</noscript>
+</body>
+</html>

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   alternates: alternates("/play/"),
   title: "Play",
   description:
-    "Browser versions of my side projects — Shiverwing, the Flappy-Bird game from my ESP32 badge, a Sokoban puzzle, a 3D chainmaille chain designer, Usable Hour, a head-camera game, and a camera-calibration game. Because people are people.",
+    "Browser versions of my side projects — Shiverwing, the Flappy-Bird game from my ESP32 badge, a Sokoban puzzle, a 3D chainmaille chain designer, Usable Hour, a head-camera game, a camera-calibration game, and a stereo microscope bench. Because people are people.",
 };
 
 type Game = {
@@ -69,6 +69,16 @@ const games: Game[] = [
     href: "/play/calibrate-that-camera/",
     blurb:
       "Move a camera rig around a calibration board, fill every lens, then find out whether the calibration is any good. Hand and robot modes, 2 to 6 lenses. Beta.",
+  },
+  {
+    slug: "stereo-microscope",
+    title: "Stereo Microscope Bench",
+    tag: "Jewellery · Optics · 3D",
+    image: "/games/stereo-microscope-preview.jpg",
+    href: "/play/stereo-microscope/",
+    cta: "Try the bench",
+    blurb:
+      "A DIY digital stereo microscope for jewellery torch soldering, viewed in a VR headset. Swap objectives, camera lenses and apertures, move the chain, and watch both camera views and the depth of field change live.",
   },
 ];
 
