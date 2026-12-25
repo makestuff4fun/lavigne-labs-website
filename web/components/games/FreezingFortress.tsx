@@ -148,6 +148,34 @@ export default function FreezingFortress() {
   const [total, setTotal] = useState(0);
   const [canUndo, setCanUndo] = useState(false);
   const [zoom, setZoom] = useState(0); // 0 board · 1 snowflake · 2 full bezel
+  const stageRef = useRef<HTMLDivElement>(null); // what goes fullscreen
+  const boardRef = useRef<HTMLDivElement>(null);
+  const [fs, setFs] = useState(false);
+  const [canFs, setCanFs] = useState(false); // iPhone Safari can't fullscreen a div
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser capability, known only on the client
+    setCanFs(Boolean(document.fullscreenEnabled));
+    const onFs = () => setFs(document.fullscreenElement === stageRef.current);
+    document.addEventListener("fullscreenchange", onFs);
+    return () => document.removeEventListener("fullscreenchange", onFs);
+  }, []);
+  const toggleFs = () => {
+    if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    else stageRef.current?.requestFullscreen?.().catch(() => {});
+  };
+  const changeZoom = () => {
+    setZoom((prev) => {
+      const n = (prev + 1) % 3;
+      try {
+        localStorage.setItem(ZOOM_KEY, String(n));
+      } catch {}
+      return n;
+    });
+    if (!document.fullscreenElement)
+      requestAnimationFrame(() =>
+        boardRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }),
+      );
+  };
   const [menuOpen, setMenuOpen] = useState(false);
   const [brightness, setBrightness] = useState(2); // 0..2
   const [soundLevel, setSoundLevel] = useState(5); // 0..5
@@ -730,15 +758,27 @@ export default function FreezingFortress() {
     width: `${(cut.width + 0.008) * 100}%`,
     height: `${(cut.height + 0.008) * 100}%`,
   } as const;
+  // Sized by the height it may use, not a fixed pixel cap, so the board fills a PC
+  // screen: 72% of the window height on the page (the HUD and controls sit below),
+  // all of it in full screen. On a phone the 92vw width limit wins, as before.
+  const hVh = fs ? 96 : 72;
   return (
     <div className="relative flex flex-col items-center">
+      <div
+        ref={stageRef}
+        className={
+          fs ? "flex h-full w-full items-center justify-center bg-ink" : "flex w-full justify-center"
+        }
+      >
       {/* Each zoom mode is a self-contained bezel + board: no border, the original
           snowflake bezel, or the full landscape bezel. The board sits in the cutout
           over a black backstop (any sub-pixel gap reads black, not the page). */}
       <div
+        ref={boardRef}
         className="relative select-none overflow-hidden"
         style={{
-          width: `min(92vw, ${m.maxW}px)`,
+          scrollMarginTop: 84, // clear the sticky site header
+          width: `min(${fs ? 100 : 92}vw, ${((hVh * m.bw) / m.bh).toFixed(2)}dvh)`,
           aspectRatio: `${m.bw} / ${m.bh}`,
           borderRadius: m.round,
         }}
@@ -786,22 +826,33 @@ export default function FreezingFortress() {
         <button
           type="button"
           aria-label="Change zoom"
-          onClick={() =>
-            setZoom((prev) => {
-              const n = (prev + 1) % 3;
-              try {
-                localStorage.setItem(ZOOM_KEY, String(n));
-              } catch {}
-              return n;
-            })
-          }
-          className="absolute right-2 top-2 z-10 grid h-8 w-8 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm transition hover:bg-black/65"
+          onClick={changeZoom}
+          className={`absolute ${canFs ? "right-12" : "right-2"} top-2 z-10 grid h-8 w-8 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm transition hover:bg-black/65`}
         >
           <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
             <circle cx="11" cy="11" r="7" />
             <path d="M21 21l-4.2-4.2M8 11h6M11 8v6" strokeLinecap="round" />
           </svg>
         </button>
+
+        {/* fullscreen toggle (the keyboard keeps working in full screen) */}
+        {canFs && (
+          <button
+            type="button"
+            aria-label={fs ? "Exit full screen" : "Full screen"}
+            onClick={toggleFs}
+            className="absolute right-2 top-2 z-10 grid h-8 w-8 place-items-center rounded-full bg-black/45 text-white backdrop-blur-sm transition hover:bg-black/65"
+          >
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              {fs ? (
+                <path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" />
+              ) : (
+                <path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" />
+              )}
+            </svg>
+          </button>
+        )}
+      </div>
       </div>
 
       {/* HUD */}
